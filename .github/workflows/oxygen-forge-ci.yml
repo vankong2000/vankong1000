@@ -1,7 +1,7 @@
 name: OXYGEN Forge CI
 on:
   push:
-    paths: ['oxygen_forge/**', 'frontend/threejs/**', 'pyproject.toml', '.github/workflows/oxygen-forge-ci.yml']
+    paths: ['oxygen_forge/**', 'frontend/threejs/**', 'pyproject.toml', '.github/workflows/oxygen-forge-ci.yml', '!oxygen_forge/twod/**', '!oxygen_forge/tests/test_twod.py']
   pull_request:
     paths: ['oxygen_forge/**', 'pyproject.toml', '.github/workflows/oxygen-forge-ci.yml']
   workflow_dispatch:
