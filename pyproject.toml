@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "oxygen-forge"
-version = "0.2.0"
-description = "Modular 3D animated story production toolkit"
+version = "0.3.0"
+description = "Hybrid 2D and 3D animated story production toolkit"
 requires-python = ">=3.10"
 dependencies = ["jsonschema>=4.20"]
 
