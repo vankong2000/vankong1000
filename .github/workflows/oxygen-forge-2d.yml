@@ -5,7 +5,7 @@ on:
       width:
         description: Output width (1920 for delivery)
         required: false
-        default: "1920"
+        default: "960"
       fps:
         description: Delivery frame rate
         required: false
@@ -51,10 +51,10 @@ jobs:
         run: python scripts/test_2d_character_visual.py
       - name: Render all original 2D cartoon scenes
         env:
-          OUTPUT_WIDTH: ${{ github.event.inputs.width || '1920' }}
+          OUTPUT_WIDTH: ${{ github.event.inputs.width || '960' }}
           OUTPUT_FPS: ${{ github.event.inputs.fps || '60' }}
         run: |
-          python -m oxygen_forge.cli render-2d all --width "$OUTPUT_WIDTH" --fps "$OUTPUT_FPS" --out /tmp/oxygen-2d
+          python -u -m oxygen_forge.cli render-2d all --width "$OUTPUT_WIDTH" --fps "$OUTPUT_FPS" --out /tmp/oxygen-2d
       - name: Validate MP4 streams and delivery frame rate
         env:
           OUTPUT_WIDTH: ${{ github.event.inputs.width || '1920' }}
