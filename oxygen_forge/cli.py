@@ -29,6 +29,9 @@ def main(argv=None):
  elif a.cmd=='validate': result=validate_project(a.project)
  elif a.cmd=='character':
   result=generate_character(a.seed,a.name); a.out.parent.mkdir(parents=True,exist_ok=True); a.out.write_text(json.dumps(result,indent=2))
+ elif a.cmd=='render-2d':
+  from .twod.renderer import render_2d
+  result=render_2d(a.scene,a.out,width=a.width,version=a.version,edit=json.loads(a.edit),frames=a.frames)
  elif a.cmd=='render':
   from .production.runner import render_project
   result=render_project(a.project,a.blender,a.ffmpeg)
