@@ -64,20 +64,19 @@ function face(f,mode){
  else path('M-13 38 Q2 52 20 32',null,ink,5)
 }
 function hero(f,o,mode,has){
- let col=o.jacket
- for(let d of [-1,1]){box(d*25-18,171,36,92,12,'#2b3062',ink,4);box(d*31-27,245,54,27,13,milk,ink,4);line(d*31-20,264,d*31+20,264,'#8882ad',3)}
- box(-55,68,110,135,24,grad(-55,93,55,142,'#064291',col,'#0457a8'),ink,4)
- box(-51,176,102,17,4,'#064c99',ink,3);path('M-35 166L-24 135H24L35 166Z','#0071ce',ink,3)
- for(let d of [-1,1]){
- line(49*d,100,70*d,143,ink,39);line(49*d,100,70*d,143,col,31)
- let x=d<0?-68:has?120:33,y=d<0?171:has?112:115
- line(70*d,143,x,y,ink,38);line(70*d,143,x,y,col,30)
- if(d>0&&has)group(x,y-59,.83,()=>cream(o.flavour,clamp((f-o.drip+23)/23)))
- oval(x,y,17,20,milk,ink,3)
- if(d>0&&!has){box(37,99,23,32,6,'#ff9b22',ink,3);box(41,103,15,24,5,ink)}
- line(13*d,83,18*d,114,'#77e7ff',4)
+ // The channel mascot is drawn by the shared 2D character library.
+ // Anchor at the head/torso center and retain the existing held-dessert gag.
+ const expression=mode===1?"surprised":mode===3?"happy":mode===2?"confident":"confident";
+ const walk=f<42?Math.sin(f*.16)*.16:0;
+ drawOxygenCharacter2D("oxygen2d_hero",0,112,1.0,{
+   armSwing:f<42?Math.sin(f*.16)*.25:0,
+   legSwing:f<42?Math.sin(f*.16)*.34:0,
+   headTilt:mode===2?.09:mode===3?-.06:0,
+   jump:f<42?Math.max(0,Math.sin(f*.21))*8:0
+ },expression);
+ if(has){
+   group(125,65,.88,()=>cream(o.flavour,clamp((f-o.drip+23)/23)));
  }
- group(mode==2?6:0,4*Math.sin(f*.083),1,()=>face(f,mode),mode===2?.13:0)
 }
 function pink(x,y,r,col){group(x,y,r,()=>{path('M0 -1.66 Q1.66 .55 0 1 Q-1.66 .62 0 -1.66Z',grad(-1,0,1,0,'#ffb6dd',col,'#d62260'),'#8d1f51',.075);oval(-.27,.05,.15,.34,'white')})}
 function rain(f,v,o){
