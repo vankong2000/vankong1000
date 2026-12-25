@@ -44,10 +44,10 @@ def animate_body(rig,start,end,style="explainer"):
 
 def animate_camera(camera,target,start,end,move="push_in"):
     camera.data.lens=50; camera.rotation_mode="XYZ"
-    offsets={"push_in":((3.3,-8.5,3.0),(2.7,-6.5,2.6)),
-             "orbit":((4.8,-7.0,3.2),(-4.8,-7.0,3.2)),
-             "static":((3.3,-8.5,3.0),(3.3,-8.5,3.0)),
-             "reveal":((0,-10,4.8),(3.3,-8.5,3.0))}
+    offsets={"push_in":((3.0,-6.8,2.6),(2.4,-5.2,2.0)),
+             "orbit":((4.0,-6.2,2.8),(-4.0,-6.2,2.8)),
+             "static":((2.7,-5.8,2.25),(2.7,-5.8,2.25)),
+             "reveal":((0,-7.5,4.2),(3.0,-6.8,2.6))}
     a,b=offsets.get(move,offsets["push_in"])
     for f,loc in ((start,a),(end,b)):
         camera.location=loc
