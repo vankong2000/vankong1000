@@ -18,6 +18,8 @@ def create_project(name,out):
   (package_root/'assets/characters'/'library.json',root/'assets/characters'/'library.json'),
   (package_root/'assets/environments'/'library.json',root/'assets/environments'/'library.json')]:
   if source.exists(): shutil.copy2(source,destination)
+ data['assets']['characters'].append('assets/characters/library.json')
+ data['assets']['environments'].append('assets/environments/library.json')
  performance={'body_style':'explainer','camera_move':'push_in','environment':'studio','lighting':'cinematic',
               'cues':[{'frame':1,'expression':'confident','viseme':'rest'},
                       {'frame':1620,'expression':'curious','viseme':'E'},
@@ -42,6 +44,12 @@ def validate_project(root):
   errors.append('resolution must be [width,height]')
  if not isinstance(data.get('scenes'),list): errors.append('scenes must be a list')
  if int(data.get('frame_end',0))<2: errors.append('frame_end must be at least 2')
+ if data.get('character_id'):
+  library=root/'assets/characters'/'library.json'
+  try:
+   ids={x.get('id') for x in json.loads(library.read_text()).get('characters',[])}
+   if data['character_id'] not in ids: errors.append('unknown character_id: '+str(data['character_id']))
+  except Exception as exc: errors.append('character library unavailable: '+str(exc))
  hero=root/'assets/characters/hero.json'
  if hero.exists():
   try:
