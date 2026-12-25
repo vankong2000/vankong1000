@@ -63,7 +63,9 @@ def animate_face(scene, rig, parts, performance):
     rig["expression_control"]="expression"; rig["viseme_control"]="viseme"
     mouth=next((o for o in bpy.data.objects if o.name.startswith("Mouth |")),None)
     brows=[o for o in bpy.data.objects if o.name.startswith("Expressive Brow")]
-    eyes=[o for o in bpy.data.objects if o.name=="Eye"]
+    eyes=[o for o in parts if o.name.startswith("Eye")]
+    # Preserve authored eye dimensions; expression factors are relative, not absolute.
+    eye_base_scales={eye.name:eye.scale.copy() for eye in eyes}
     for cue in cues:
         f=max(1,int(cue.get("frame",1))); exp=cue.get("expression","neutral"); vis=cue.get("viseme","rest")
         scene.frame_set(f)
@@ -71,7 +73,9 @@ def animate_face(scene, rig, parts, performance):
             b.rotation_euler.y=(.22 if i==0 else -.22) if exp in ("surprised","curious") else (0.30 if exp=="angry" else (-.18 if i==0 else .18))
             b.keyframe_insert("rotation_euler",frame=f)
         for eye in eyes:
-            eye.scale.z={"surprised":1.35,"blink":.08,"happy":.9}.get(exp,1.0)
+            factor={"surprised":1.35,"blink":.08,"happy":.9}.get(exp,1.0)
+            base=eye_base_scales[eye.name]
+            eye.scale=(base.x,base.y,base.z*factor)
             eye.keyframe_insert("scale",frame=f)
         if mouth:
             # Readable mouth-shape library: rest, open vowels, rounded O, wide E, closed M/B/P.
