@@ -42,6 +42,15 @@ jobs:
         run: python -m pytest oxygen_forge/tests -q
       - name: Run environment doctor
         run: python -m oxygen_forge.cli doctor
+      - name: Smoke test original 2D Canvas scenes through OXYGEN CLI
+        run: |
+          python -m pip install -r requirements.txt
+          python -m playwright install --with-deps chromium
+          python -m oxygen_forge.cli render-2d all --width 640 --frames 3 --out /tmp/oxygen-forge-2d
+          for scene in speed rank bottle grip rain verdict; do
+            test -s "/tmp/oxygen-forge-2d/${scene}.mp4"
+            ffprobe -v error -select_streams v:0 -show_entries stream=width,height,r_frame_rate -of csv=p=0 "/tmp/oxygen-forge-2d/${scene}.mp4"
+          done
       - name: End-to-end Blender render smoke test
         run: |
           python -m oxygen_forge.cli new-project --name CI-Smoke --out /tmp/oxygen-forge-ci
