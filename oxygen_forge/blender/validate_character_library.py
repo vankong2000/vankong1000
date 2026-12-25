@@ -26,7 +26,7 @@ for spec in characters:
     built = build_character(spec)
     rig = build_advanced_rig(built["rig"])
     parts = built["parts"]
-    eyes = [obj for obj in parts if obj.name == "Eye"]
+    eyes = [obj for obj in parts if obj.name == "Eye" or obj.name.startswith("Eye.")]
     fingers = [bone.name for bone in rig.data.bones if bone.name.startswith("finger")]
     thumbs = [bone.name for bone in rig.data.bones if bone.name.startswith("thumb")]
     bad_eyes = [
