@@ -65,3 +65,28 @@ The Blender performance file accepts `camera_move` values: `push_in`,
 The camera helper creates focus tracking and depth-of-field settings. These are
 single-camera blocking moves; multi-camera editorial shot cutting and
 character-aware framing are still future work.
+
+
+## Character variants
+
+Blender projects can override a selected preset without editing the shared library.
+Add a `character_overrides` object to `project.json`; supported fields are
+`name`, `age_group` (`child`, `teen`, `adult`, `elderly`), `presentation`
+(`neutral`, `feminine`, `masculine`), `hair`, `outfit`, `colors` and
+`proportions`. Example:
+
+```json
+{
+  "character_overrides": {
+    "name": "Young Inventor",
+    "age_group": "child",
+    "presentation": "neutral",
+    "hair": "curly",
+    "outfit": "jacket",
+    "colors": {"hair": "#5B3B2A", "clothes": "#E1A52D"}
+  }
+}
+```
+
+The override is copied from the base preset and does not mutate the shared
+70-character library. Explicit proportions and colors override age defaults.
