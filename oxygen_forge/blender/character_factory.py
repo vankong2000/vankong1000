@@ -181,11 +181,23 @@ def build_character(spec, collection=None):
         if name=="head": bone.parent=arm_data.edit_bones["spine"]
     bpy.ops.object.mode_set(mode="OBJECT"); arm.select_set(False)
     for obj,bone in made:
-        world=obj.matrix_world.copy(); obj.parent=arm; obj.parent_type="BONE"; obj.parent_bone=bone
-        obj.matrix_world=world
+        world=obj.matrix_world.copy()
+        if obj.type=="MESH" and bone:
+            # Weighted vertex groups are evaluated by an Armature modifier. Each
+            # generated segment starts with a deterministic rigid weight; adjacent
+            # segments remain independently poseable and can later receive blended weights.
+            obj.parent=arm; obj.parent_type="OBJECT"; obj.matrix_world=world
+            group=obj.vertex_groups.new(name=bone)
+            if obj.data.vertices: group.add([v.index for v in obj.data.vertices],1.0,"REPLACE")
+            modifier=obj.modifiers.new("OXYGEN Armature Deform","ARMATURE")
+            modifier.object=arm; modifier.use_vertex_groups=True; modifier.use_bone_envelopes=False
+        else:
+            obj.parent=arm; obj.parent_type="BONE"; obj.parent_bone=bone
+            obj.matrix_world=world
     arm["character_id"]=spec.get("id","generated")
-    arm["rig_profile"]="OXYGEN_basic_rigid_v1"
+    arm["rig_profile"]="OXYGEN_HUMANOID_WEIGHTED_SEGMENTS_v2"
     arm["face_expression"]="neutral"
-    arm["controls"]="Use custom properties on rig; head/spine bones are poseable"
+    arm["controls"]="Weighted mesh segments use Armature modifiers; IK targets drive limb chains; face cues animate brows/eyes/mouth"
     arm["viseme_ready"]=True
+    arm["weighting_mode"]="deterministic per-segment vertex groups; blend weights are not yet sculpted"
     return {"collection":collection,"rig":arm,"parts":[x[0] for x in made]}
