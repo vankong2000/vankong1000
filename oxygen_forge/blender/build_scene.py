@@ -84,6 +84,14 @@ def build(project_file):
     audit_path=root/"reports"/"geometry_audit.json"
     audit_path.parent.mkdir(parents=True,exist_ok=True)
     audit_path.write_text(json.dumps(geometry_audit,indent=2))
+    # Hard visual-regression gate: eye whites are small facial primitives.
+    # A dimension this large indicates a parent-space transform regression.
+    stretched_eyes=[
+        item for item in geometry_audit
+        if item["name"].startswith("Eye") and max(item["dimensions"]) > 0.5
+    ]
+    if stretched_eyes:
+        raise RuntimeError("OXYGEN_VISUAL_QC_FAILED: stretched eye geometry: "+json.dumps(stretched_eyes))
     bpy.ops.render.render(animation=True)
 
 if __name__=="__main__":
