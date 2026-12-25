@@ -69,15 +69,21 @@ def build(project_file):
     # before rendering so unexpected long, thin primitives can be traced to
     # their exact source object instead of being guessed from a screenshot.
     bpy.context.view_layer.update()
+    geometry_audit=[]
     for obj in sorted(scene.objects, key=lambda item: item.name):
         if obj.type in {"MESH", "CURVE"}:
             materials=[m.name for m in obj.data.materials if m]
-            print("OXYGEN_OBJECT_AUDIT", json.dumps({
+            record={
                 "name": obj.name, "type": obj.type,
                 "dimensions": [round(float(v), 5) for v in obj.dimensions],
                 "location": [round(float(v), 5) for v in obj.matrix_world.translation],
                 "materials": materials,
-            }, sort_keys=True))
+            }
+            geometry_audit.append(record)
+            print("OXYGEN_OBJECT_AUDIT", json.dumps(record, sort_keys=True))
+    audit_path=root/"reports"/"geometry_audit.json"
+    audit_path.parent.mkdir(parents=True,exist_ok=True)
+    audit_path.write_text(json.dumps(geometry_audit,indent=2))
     bpy.ops.render.render(animation=True)
 
 if __name__=="__main__":
