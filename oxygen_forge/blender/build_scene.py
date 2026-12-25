@@ -22,11 +22,15 @@ def build(project_file):
         if c.name!="Collection": bpy.data.collections.remove(c)
     spec_file=root/"assets"/"characters"/"hero.json"
     if data.get("character_id"):
-        spec=get_character(data["character_id"],HERE.parent/"assets"/"characters"/"library.json")
+        library_file=root/"assets"/"characters"/"library.json"
+        if not library_file.exists(): library_file=HERE.parent/"assets"/"characters"/"library.json"
+        spec=get_character(data["character_id"],library_file)
     elif spec_file.exists():
         spec=json.loads(spec_file.read_text())
     else:
-        spec=get_character("oxygen_hero",HERE.parent/"assets"/"characters"/"library.json")
+        library_file=root/"assets"/"characters"/"library.json"
+        if not library_file.exists(): library_file=HERE.parent/"assets"/"characters"/"library.json"
+        spec=get_character("oxygen_hero",library_file)
     built=build_character(spec); rig=built["rig"]
     build_advanced_rig(rig)
     perf_file=root/"performance.json"
