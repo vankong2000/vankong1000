@@ -1,36 +1,55 @@
-# OXYGEN Forge — 2D Cartoon Production
+# OXYGEN Forge — Hybrid 2D / 3D Cartoon Production
 
-OXYGEN Forge is now centered on the original editable **2D cartoon** production system for IF OXYGEN. The Blender/Three.js work remains isolated as an optional experimental backend; it is not the default character or episode pipeline.
+OXYGEN Forge is the production toolkit for IF OXYGEN. It supports two deliberately separate visual pipelines so that each episode can match its reference style:
 
-## Primary 2D engine
+- **3D cartoon (Blender):** procedural characters, articulated rigs, facial performance, environments, cameras, lighting and native 60 fps scene rendering. This is the primary route for the volumetric 3D look in reference videos 1–3.
+- **2D vector cartoon (Canvas):** hand-authored flat characters and graphic scenes for references such as reference 21. This route remains separate and must not be mistaken for the 3D character pipeline.
 
-The hand-authored Canvas scenes are the source of truth:
-- `index.html`, `draw.js`, `rain.js`, `details.js`, `timing.js`, `settings.js`
-- Unified Python command: `oxygen-forge render-2d`
-- Scenes: `speed`, `rank`, `bottle`, `grip`, `rain`, `verdict`, or `all`
-- Delivery: 1920×1080, 60 fps MP4 by default. FFmpeg motion-compensated interpolation converts the original 25 fps Canvas animation to the delivery rate.
+## Project layout
 
-Install:
+- `oxygen_forge/blender/` — Blender character construction, rigging, animation, environments and rendering.
+- `oxygen_forge/animation/` — body motion and performance helpers.
+- `oxygen_forge/assets/characters/` — editable JSON character specifications and library.
+- `oxygen_forge/twod/` — 2D Canvas production adapter and style guide.
+- `frontend/threejs/` — browser-based 3D editor and smoke test.
+- `oxygen_forge/docs/` — reference audits, production gates and pipeline documentation.
+
+## Install
+
+Use Python 3.11+, Blender, FFmpeg/FFprobe and Node.js 22+.
+
 ```bash
 python -m pip install -e .
+python -m pip install -r oxygen_forge/requirements.txt
 python -m pip install -r requirements.txt
 python -m playwright install chromium
 ```
 
-Render:
+## Create and render a Blender project
+
 ```bash
-oxygen-forge render-2d rain --out renders/2d
-oxygen-forge render-2d all --out renders/all
+python -m oxygen_forge.cli new-project --name Episode-001 --out projects
+python -m oxygen_forge.cli render projects/Episode-001
 ```
 
-## Main character direction
+Edit the generated `project.json` and `performance.json` to control cast, proportions, hair, wardrobe, colors, expressions, performance cues, resolution, frame range and frame rate. Set Blender scene fps to 60 for native 60 fps animation; do not treat interpolation of 25 fps source footage as equivalent.
 
-The 2D IF OXYGEN hero uses a cyan/turquoise gradient face, dark graphic contour, recognizable spiky cyan/blue hair and a dark charcoal hoodie. The first Canvas adaptation pass is in `rain.js` and `settings.js`; it still requires a reviewed turnaround sheet and acting tests before final approval.
+## Render 2D scenes
 
-## Quality gates
+```bash
+python -m oxygen_forge.cli render-2d rain --out renders/2d
+python -m oxygen_forge.cli render-2d all --out renders/all
+```
 
-Run the dedicated GitHub Actions workflow **OXYGEN Forge — 2D Cartoon Production**. It renders all six scenes and validates the actual MP4 dimensions and frame rate before uploading the clips.
+## Reference-driven art direction
 
-A green workflow confirms technical render success, not final artistic approval. Review the rendered frames for character consistency, line quality, acting, backgrounds and transitions before calling a full episode ready.
+- References 1–3: volumetric 3D cartoon characters, modeled limbs/hands, readable facial acting, depth-rich sets, deliberate camera coverage, lighting and shadows.
+- Reference 21: 2D vector/cartoon artwork with clean outlines, flat colors, expressive acting, park setting, wrist-device insert shots and weather/prop effects.
 
-See `oxygen_forge/twod/STYLE_GUIDE.md` for the approved art direction and acceptance criteria. The 3D Blender route is retained as a separate experimental backend only.
+See `oxygen_forge/docs/REFERENCE_21_AUDIT.md`, `oxygen_forge/docs/3D_PRODUCTION_RELEASE_GATES.md` and `oxygen_forge/twod/STYLE_GUIDE.md`.
+
+## Quality gates and truthful status
+
+Run **OXYGEN Forge CI** for browser, Blender runtime, character catalog, rig, Python, 2D smoke tests and end-to-end render checks. A green CI run proves the scripted checks passed; it does not by itself prove artistic quality. Inspect the rendered MP4 and preview frames for silhouette, hands, facial features, clothing, animation, camera composition, contact shadows and environment before approving a production episode.
+
+The character catalog is procedural and editable; its entry count is not a claim that every character is a separately sculpted, hand-authored hero asset.
