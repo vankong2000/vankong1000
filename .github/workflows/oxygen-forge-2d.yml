@@ -37,6 +37,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
       - name: Install FFmpeg and Python dependencies
         run: |
           sudo apt-get update
@@ -45,6 +49,27 @@ jobs:
           python -m pip install -r requirements.txt
           python -m pip install -e .
           python -m playwright install --with-deps chromium
+      - name: Verify the complete production environment
+        shell: bash
+        run: |
+          set -euo pipefail
+          python --version
+          python -m pip --version
+          ffmpeg -version | head -n 1
+          ffprobe -version | head -n 1
+          node --version
+          npm --version
+          python -m playwright --version
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as p:
+              browser = p.chromium.launch(headless=True)
+              page = browser.new_page()
+              page.set_content('<title>OXYGEN Forge environment check</title>')
+              assert page.title() == 'OXYGEN Forge environment check'
+              print('Playwright Chromium launch: OK')
+              browser.close()
+          PY
       - name: Validate the 70-character 2D library
         run: node scripts/test_2d_characters.js
       - name: Render and inspect the 70-character visual contact sheet
