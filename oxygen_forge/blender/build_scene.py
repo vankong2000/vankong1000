@@ -8,6 +8,7 @@ sys.path.insert(0,str(HERE.parent))
 sys.path.insert(0,str(HERE.parent/"animation"))
 from character_factory import build_character
 from characters.library import get_character
+from characters.customizer import customize_character
 from advanced_rig import build_advanced_rig, animate_face
 sys.path.insert(0,str(HERE.parent/"animation"))
 from smooth_weights import apply_smooth_weights
@@ -34,6 +35,8 @@ def build(project_file):
         library_file=root/"assets"/"characters"/"library.json"
         if not library_file.exists(): library_file=HERE.parent/"assets"/"characters"/"library.json"
         spec=get_character("oxygen_hero",library_file)
+    if data.get("character_overrides"):
+        spec=customize_character(spec,**data["character_overrides"])
     built=build_character(spec); rig=built["rig"]
     build_advanced_rig(rig)
     smooth_weighted=apply_smooth_weights(rig,built["parts"])
