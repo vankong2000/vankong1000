@@ -1,0 +1,1 @@
+{"type":"object","required":["title","scenes"],"properties":{"title":{"type":"string"},"logline":{"type":"string"},"scenes":{"type":"array","items":{"type":"object","required":["id","shots"],"properties":{"id":{"type":"string"},"shots":{"type":"array"}}}}},"additionalProperties":true}

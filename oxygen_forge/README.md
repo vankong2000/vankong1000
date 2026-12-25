@@ -1,0 +1,2 @@
+# OXYGEN Forge
+Executable production foundation for the What-If pipeline. Install Python deps with `pip install -r oxygen_forge/requirements.txt`; run `python -m oxygen_forge.cli doctor`, `new-project`, or `validate`. Blender 4.x and FFmpeg are optional external runtimes for 3D and encoding. See docs/ROADMAP.md for honest implementation boundaries.

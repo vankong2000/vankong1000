@@ -1,0 +1,19 @@
+name: OXYGEN Forge CI
+on:
+  push:
+    paths: ['oxygen_forge/**', '.github/workflows/oxygen-forge-ci.yml']
+  pull_request:
+    paths: ['oxygen_forge/**', '.github/workflows/oxygen-forge-ci.yml']
+  workflow_dispatch:
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r oxygen_forge/requirements.txt
+      - run: pip install -e oxygen_forge
+      - run: python -m pytest oxygen_forge/tests -q
+      - run: python -m oxygen_forge.cli doctor

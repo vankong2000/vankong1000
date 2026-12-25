@@ -1,0 +1,2 @@
+# Architecture
+Core validates manifests and runtime dependencies. Story/shot data use JSON. Character presets are deterministic data consumed by the Blender adapter. Timeline is frame-based. Blender creates 3D frames; FFmpeg assembles image sequences/audio. QC gates delivery. The legacy Canvas prototype remains unchanged.
