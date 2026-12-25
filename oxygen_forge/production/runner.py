@@ -10,7 +10,7 @@ def _command(cmd):
     p=subprocess.run(cmd,capture_output=True,text=True)
     if p.returncode:
         raise RuntimeError((p.stderr or p.stdout or "command failed")[-5000:])
-    return p.stdout
+    return (p.stdout or "") + (p.stderr or "")
 
 def render_project(project, blender=None, ffmpeg=None):
     root=Path(project).resolve()
@@ -26,7 +26,7 @@ def render_project(project, blender=None, ffmpeg=None):
     blender_output=_command([blender,"-b","--python",str(build),"--",str(root/"project.json")])
     rendered_frames=sorted((root/"renders").glob("frame_*.png"))
     if not rendered_frames:
-        raise RuntimeError("Blender finished without producing frame_*.png files. Blender output:\\n"+blender_output[-5000:])
+        raise RuntimeError("Blender finished without producing frame_*.png files. Blender output:\n"+blender_output[-5000:])
     frames=root/"renders"/"frame_%04d.png"
     output=root/"renders"/(root.name+".mp4")
     _command([ffmpeg,"-y","-framerate",str(data.get("fps",60)),"-i",str(frames),
