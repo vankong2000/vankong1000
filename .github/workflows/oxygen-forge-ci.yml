@@ -87,11 +87,25 @@ jobs:
           from pathlib import Path
           p = Path('/tmp/oxygen-forge-ci/FullHD-60fps/project.json')
           data = json.loads(p.read_text())
-          data.update({'resolution': [1920, 1080], 'frame_end': 3, 'fps': 60, 'render_samples': 4})
+          data.update({'resolution': [1920, 1080], 'frame_end': 120, 'fps': 60, 'render_samples': 4})
           p.write_text(json.dumps(data, indent=2))
           PY
           python -m oxygen_forge.cli render /tmp/oxygen-forge-ci/FullHD-60fps
           test -s /tmp/oxygen-forge-ci/FullHD-60fps/renders/FullHD-60fps.mp4
+          python - <<'PY'
+          import json, subprocess
+          video = '/tmp/oxygen-forge-ci/FullHD-60fps/renders/FullHD-60fps.mp4'
+          probe = json.loads(subprocess.check_output([
+              'ffprobe', '-v', 'error', '-count_frames', '-select_streams', 'v:0',
+              '-show_entries', 'stream=width,height,r_frame_rate,nb_read_frames',
+              '-show_entries', 'format=duration', '-of', 'json', video], text=True))
+          stream = probe['streams'][0]
+          duration = float(probe['format']['duration'])
+          frames = int(stream['nb_read_frames'])
+          assert (stream['width'], stream['height'], stream['r_frame_rate']) == (1920, 1080, '60/1'), stream
+          assert frames >= 120 and duration >= 2.0, {'frames': frames, 'duration': duration}
+          print('OXYGEN_FULLHD_60FPS_RENDER_OK', {'frames': frames, 'duration': duration})
+          PY
       - name: Preserve rendered preview artifacts
         uses: actions/upload-artifact@v4
         with:
