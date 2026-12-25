@@ -1,14 +1,1166 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "characters": [
-    {"id":"oxygen_hero","name":"OXYGEN Hero","hair":"spiky","outfit":"hoodie","proportions":{"head":1.08,"body":1.0,"height":1.8},"colors":{"skin":"#20B9D8","hair":"#087DAA","clothes":"#17191F"}},
-    {"id":"oxygen_hero_swept","name":"OXYGEN Hero Swept","hair":"swept","outfit":"hoodie","proportions":{"head":1.04,"body":1.0,"height":1.82},"colors":{"skin":"#20B9D8","hair":"#087DAA","clothes":"#17191F"}},
-    {"id":"curly_explorer","name":"Curly Explorer","hair":"curly","outfit":"hoodie","proportions":{"head":1.0,"body":1.05,"height":1.75},"colors":{"skin":"#E5A66F","hair":"#4A2B20","clothes":"#345B4A"}},
-    {"id":"long_hair_scientist","name":"Long Hair Scientist","hair":"long","outfit":"hoodie","proportions":{"head":1.02,"body":.96,"height":1.78},"colors":{"skin":"#B9D8E8","hair":"#49345F","clothes":"#252B42"}},
-    {"id":"masked_runner","name":"Masked Runner","hair":"cap","outfit":"hoodie","proportions":{"head":.96,"body":1.12,"height":1.88},"colors":{"skin":"#D99B78","hair":"#242B32","clothes":"#B64D35"}}
+    {
+      "id": "oxygen_hero",
+      "name": "OXYGEN Hero",
+      "hair": "spiky",
+      "outfit": "hoodie",
+      "proportions": {
+        "head": 1.08,
+        "body": 1,
+        "height": 1.8
+      },
+      "colors": {
+        "skin": "#20B9D8",
+        "hair": "#087DAA",
+        "clothes": "#17191F"
+      }
+    },
+    {
+      "id": "oxygen_milo_02",
+      "name": "OXYGEN Milo",
+      "hair": "swept",
+      "outfit": "jacket",
+      "proportions": {
+        "head": 1.02,
+        "body": 0.94,
+        "height": 1.72
+      },
+      "colors": {
+        "skin": "#32C7D9",
+        "hair": "#124E75",
+        "clothes": "#202A36"
+      }
+    },
+    {
+      "id": "oxygen_nova_03",
+      "name": "OXYGEN Nova",
+      "hair": "curly",
+      "outfit": "shirt",
+      "proportions": {
+        "head": 0.98,
+        "body": 1.08,
+        "height": 1.88
+      },
+      "colors": {
+        "skin": "#19AFC9",
+        "hair": "#0A668E",
+        "clothes": "#473C68"
+      }
+    },
+    {
+      "id": "oxygen_zane_04",
+      "name": "OXYGEN Zane",
+      "hair": "long",
+      "outfit": "uniform",
+      "proportions": {
+        "head": 1.12,
+        "body": 1.02,
+        "height": 1.76
+      },
+      "colors": {
+        "skin": "#64D8E5",
+        "hair": "#145D78",
+        "clothes": "#2B3C49"
+      }
+    },
+    {
+      "id": "oxygen_kira_05",
+      "name": "OXYGEN Kira",
+      "hair": "cap",
+      "outfit": "coat",
+      "proportions": {
+        "head": 1,
+        "body": 1,
+        "height": 1.84
+      },
+      "colors": {
+        "skin": "#27B3C2",
+        "hair": "#0B526F",
+        "clothes": "#654B38"
+      }
+    },
+    {
+      "id": "oxygen_theo_06",
+      "name": "OXYGEN Theo",
+      "hair": "bun",
+      "outfit": "sports_kit",
+      "proportions": {
+        "head": 1.08,
+        "body": 0.94,
+        "height": 1.8
+      },
+      "colors": {
+        "skin": "#42C6CE",
+        "hair": "#166D91",
+        "clothes": "#315A47"
+      }
+    },
+    {
+      "id": "oxygen_luna_07",
+      "name": "OXYGEN Luna",
+      "hair": "short",
+      "outfit": "hoodie",
+      "proportions": {
+        "head": 1.02,
+        "body": 1.08,
+        "height": 1.72
+      },
+      "colors": {
+        "skin": "#159DBB",
+        "hair": "#164C72",
+        "clothes": "#7B3D56"
+      }
+    },
+    {
+      "id": "oxygen_rex_08",
+      "name": "OXYGEN Rex",
+      "hair": "headphones",
+      "outfit": "hoodie",
+      "proportions": {
+        "head": 0.98,
+        "body": 1.02,
+        "height": 1.88
+      },
+      "colors": {
+        "skin": "#20B9D8",
+        "hair": "#087DAA",
+        "clothes": "#17191F"
+      }
+    },
+    {
+      "id": "oxygen_maya_09",
+      "name": "OXYGEN Maya",
+      "hair": "wavy",
+      "outfit": "jacket",
+      "proportions": {
+        "head": 1.12,
+        "body": 1,
+        "height": 1.76
+      },
+      "colors": {
+        "skin": "#32C7D9",
+        "hair": "#124E75",
+        "clothes": "#202A36"
+      }
+    },
+    {
+      "id": "oxygen_kai_10",
+      "name": "OXYGEN Kai",
+      "hair": "braided",
+      "outfit": "shirt",
+      "proportions": {
+        "head": 1,
+        "body": 0.94,
+        "height": 1.84
+      },
+      "colors": {
+        "skin": "#19AFC9",
+        "hair": "#0A668E",
+        "clothes": "#473C68"
+      }
+    },
+    {
+      "id": "oxygen_nico_11",
+      "name": "OXYGEN Nico",
+      "hair": "spiky",
+      "outfit": "uniform",
+      "proportions": {
+        "head": 1.08,
+        "body": 1.08,
+        "height": 1.8
+      },
+      "colors": {
+        "skin": "#64D8E5",
+        "hair": "#145D78",
+        "clothes": "#2B3C49"
+      }
+    },
+    {
+      "id": "oxygen_iris_12",
+      "name": "OXYGEN Iris",
+      "hair": "swept",
+      "outfit": "coat",
+      "proportions": {
+        "head": 1.02,
+        "body": 1.02,
+        "height": 1.72
+      },
+      "colors": {
+        "skin": "#27B3C2",
+        "hair": "#0B526F",
+        "clothes": "#654B38"
+      }
+    },
+    {
+      "id": "oxygen_ezra_13",
+      "name": "OXYGEN Ezra",
+      "hair": "curly",
+      "outfit": "sports_kit",
+      "proportions": {
+        "head": 0.98,
+        "body": 1,
+        "height": 1.88
+      },
+      "colors": {
+        "skin": "#42C6CE",
+        "hair": "#166D91",
+        "clothes": "#315A47"
+      }
+    },
+    {
+      "id": "oxygen_zoe_14",
+      "name": "OXYGEN Zoe",
+      "hair": "long",
+      "outfit": "hoodie",
+      "proportions": {
+        "head": 1.12,
+        "body": 0.94,
+        "height": 1.76
+      },
+      "colors": {
+        "skin": "#159DBB",
+        "hair": "#164C72",
+        "clothes": "#7B3D56"
+      }
+    },
+    {
+      "id": "oxygen_leo_15",
+      "name": "OXYGEN Leo",
+      "hair": "cap",
+      "outfit": "hoodie",
+      "proportions": {
+        "head": 1,
+        "body": 1.08,
+        "height": 1.84
+      },
+      "colors": {
+        "skin": "#20B9D8",
+        "hair": "#087DAA",
+        "clothes": "#17191F"
+      }
+    },
+    {
+      "id": "oxygen_nia_16",
+      "name": "OXYGEN Nia",
+      "hair": "bun",
+      "outfit": "jacket",
+      "proportions": {
+        "head": 1.08,
+        "body": 1.02,
+        "height": 1.8
+      },
+      "colors": {
+        "skin": "#32C7D9",
+        "hair": "#124E75",
+        "clothes": "#202A36"
+      }
+    },
+    {
+      "id": "oxygen_finn_17",
+      "name": "OXYGEN Finn",
+      "hair": "short",
+      "outfit": "shirt",
+      "proportions": {
+        "head": 1.02,
+        "body": 1,
+        "height": 1.72
+      },
+      "colors": {
+        "skin": "#19AFC9",
+        "hair": "#0A668E",
+        "clothes": "#473C68"
+      }
+    },
+    {
+      "id": "oxygen_aria_18",
+      "name": "OXYGEN Aria",
+      "hair": "headphones",
+      "outfit": "uniform",
+      "proportions": {
+        "head": 0.98,
+        "body": 0.94,
+        "height": 1.88
+      },
+      "colors": {
+        "skin": "#64D8E5",
+        "hair": "#145D78",
+        "clothes": "#2B3C49"
+      }
+    },
+    {
+      "id": "oxygen_jude_19",
+      "name": "OXYGEN Jude",
+      "hair": "wavy",
+      "outfit": "coat",
+      "proportions": {
+        "head": 1.12,
+        "body": 1.08,
+        "height": 1.76
+      },
+      "colors": {
+        "skin": "#27B3C2",
+        "hair": "#0B526F",
+        "clothes": "#654B38"
+      }
+    },
+    {
+      "id": "oxygen_mina_20",
+      "name": "OXYGEN Mina",
+      "hair": "braided",
+      "outfit": "sports_kit",
+      "proportions": {
+        "head": 1,
+        "body": 1.02,
+        "height": 1.84
+      },
+      "colors": {
+        "skin": "#42C6CE",
+        "hair": "#166D91",
+        "clothes": "#315A47"
+      }
+    },
+    {
+      "id": "oxygen_axel_21",
+      "name": "OXYGEN Axel",
+      "hair": "spiky",
+      "outfit": "hoodie",
+      "proportions": {
+        "head": 1.08,
+        "body": 1,
+        "height": 1.8
+      },
+      "colors": {
+        "skin": "#159DBB",
+        "hair": "#164C72",
+        "clothes": "#7B3D56"
+      }
+    },
+    {
+      "id": "oxygen_eden_22",
+      "name": "OXYGEN Eden",
+      "hair": "swept",
+      "outfit": "hoodie",
+      "proportions": {
+        "head": 1.02,
+        "body": 0.94,
+        "height": 1.72
+      },
+      "colors": {
+        "skin": "#20B9D8",
+        "hair": "#087DAA",
+        "clothes": "#17191F"
+      }
+    },
+    {
+      "id": "oxygen_remy_23",
+      "name": "OXYGEN Remy",
+      "hair": "curly",
+      "outfit": "jacket",
+      "proportions": {
+        "head": 0.98,
+        "body": 1.08,
+        "height": 1.88
+      },
+      "colors": {
+        "skin": "#32C7D9",
+        "hair": "#124E75",
+        "clothes": "#202A36"
+      }
+    },
+    {
+      "id": "oxygen_tala_24",
+      "name": "OXYGEN Tala",
+      "hair": "long",
+      "outfit": "shirt",
+      "proportions": {
+        "head": 1.12,
+        "body": 1.02,
+        "height": 1.76
+      },
+      "colors": {
+        "skin": "#19AFC9",
+        "hair": "#0A668E",
+        "clothes": "#473C68"
+      }
+    },
+    {
+      "id": "oxygen_omar_25",
+      "name": "OXYGEN Omar",
+      "hair": "cap",
+      "outfit": "uniform",
+      "proportions": {
+        "head": 1,
+        "body": 1,
+        "height": 1.84
+      },
+      "colors": {
+        "skin": "#64D8E5",
+        "hair": "#145D78",
+        "clothes": "#2B3C49"
+      }
+    },
+    {
+      "id": "oxygen_yara_26",
+      "name": "OXYGEN Yara",
+      "hair": "bun",
+      "outfit": "coat",
+      "proportions": {
+        "head": 1.08,
+        "body": 0.94,
+        "height": 1.8
+      },
+      "colors": {
+        "skin": "#27B3C2",
+        "hair": "#0B526F",
+        "clothes": "#654B38"
+      }
+    },
+    {
+      "id": "oxygen_sami_27",
+      "name": "OXYGEN Sami",
+      "hair": "short",
+      "outfit": "sports_kit",
+      "proportions": {
+        "head": 1.02,
+        "body": 1.08,
+        "height": 1.72
+      },
+      "colors": {
+        "skin": "#42C6CE",
+        "hair": "#166D91",
+        "clothes": "#315A47"
+      }
+    },
+    {
+      "id": "oxygen_lina_28",
+      "name": "OXYGEN Lina",
+      "hair": "headphones",
+      "outfit": "hoodie",
+      "proportions": {
+        "head": 0.98,
+        "body": 1.02,
+        "height": 1.88
+      },
+      "colors": {
+        "skin": "#159DBB",
+        "hair": "#164C72",
+        "clothes": "#7B3D56"
+      }
+    },
+    {
+      "id": "oxygen_rami_29",
+      "name": "OXYGEN Rami",
+      "hair": "wavy",
+      "outfit": "hoodie",
+      "proportions": {
+        "head": 1.12,
+        "body": 1,
+        "height": 1.76
+      },
+      "colors": {
+        "skin": "#20B9D8",
+        "hair": "#087DAA",
+        "clothes": "#17191F"
+      }
+    },
+    {
+      "id": "oxygen_dina_30",
+      "name": "OXYGEN Dina",
+      "hair": "braided",
+      "outfit": "jacket",
+      "proportions": {
+        "head": 1,
+        "body": 0.94,
+        "height": 1.84
+      },
+      "colors": {
+        "skin": "#32C7D9",
+        "hair": "#124E75",
+        "clothes": "#202A36"
+      }
+    },
+    {
+      "id": "oxygen_adam_31",
+      "name": "OXYGEN Adam",
+      "hair": "spiky",
+      "outfit": "shirt",
+      "proportions": {
+        "head": 1.08,
+        "body": 1.08,
+        "height": 1.8
+      },
+      "colors": {
+        "skin": "#19AFC9",
+        "hair": "#0A668E",
+        "clothes": "#473C68"
+      }
+    },
+    {
+      "id": "oxygen_mira_32",
+      "name": "OXYGEN Mira",
+      "hair": "swept",
+      "outfit": "uniform",
+      "proportions": {
+        "head": 1.02,
+        "body": 1.02,
+        "height": 1.72
+      },
+      "colors": {
+        "skin": "#64D8E5",
+        "hair": "#145D78",
+        "clothes": "#2B3C49"
+      }
+    },
+    {
+      "id": "oxygen_noah_33",
+      "name": "OXYGEN Noah",
+      "hair": "curly",
+      "outfit": "coat",
+      "proportions": {
+        "head": 0.98,
+        "body": 1,
+        "height": 1.88
+      },
+      "colors": {
+        "skin": "#27B3C2",
+        "hair": "#0B526F",
+        "clothes": "#654B38"
+      }
+    },
+    {
+      "id": "oxygen_aya_34",
+      "name": "OXYGEN Aya",
+      "hair": "long",
+      "outfit": "sports_kit",
+      "proportions": {
+        "head": 1.12,
+        "body": 0.94,
+        "height": 1.76
+      },
+      "colors": {
+        "skin": "#42C6CE",
+        "hair": "#166D91",
+        "clothes": "#315A47"
+      }
+    },
+    {
+      "id": "oxygen_yusuf_35",
+      "name": "OXYGEN Yusuf",
+      "hair": "cap",
+      "outfit": "hoodie",
+      "proportions": {
+        "head": 1,
+        "body": 1.08,
+        "height": 1.84
+      },
+      "colors": {
+        "skin": "#159DBB",
+        "hair": "#164C72",
+        "clothes": "#7B3D56"
+      }
+    },
+    {
+      "id": "oxygen_salma_36",
+      "name": "OXYGEN Salma",
+      "hair": "bun",
+      "outfit": "hoodie",
+      "proportions": {
+        "head": 1.08,
+        "body": 1.02,
+        "height": 1.8
+      },
+      "colors": {
+        "skin": "#20B9D8",
+        "hair": "#087DAA",
+        "clothes": "#17191F"
+      }
+    },
+    {
+      "id": "oxygen_tariq_37",
+      "name": "OXYGEN Tariq",
+      "hair": "short",
+      "outfit": "jacket",
+      "proportions": {
+        "head": 1.02,
+        "body": 1,
+        "height": 1.72
+      },
+      "colors": {
+        "skin": "#32C7D9",
+        "hair": "#124E75",
+        "clothes": "#202A36"
+      }
+    },
+    {
+      "id": "oxygen_nour_38",
+      "name": "OXYGEN Nour",
+      "hair": "headphones",
+      "outfit": "shirt",
+      "proportions": {
+        "head": 0.98,
+        "body": 0.94,
+        "height": 1.88
+      },
+      "colors": {
+        "skin": "#19AFC9",
+        "hair": "#0A668E",
+        "clothes": "#473C68"
+      }
+    },
+    {
+      "id": "oxygen_kareem_39",
+      "name": "OXYGEN Kareem",
+      "hair": "wavy",
+      "outfit": "uniform",
+      "proportions": {
+        "head": 1.12,
+        "body": 1.08,
+        "height": 1.76
+      },
+      "colors": {
+        "skin": "#64D8E5",
+        "hair": "#145D78",
+        "clothes": "#2B3C49"
+      }
+    },
+    {
+      "id": "oxygen_farah_40",
+      "name": "OXYGEN Farah",
+      "hair": "braided",
+      "outfit": "coat",
+      "proportions": {
+        "head": 1,
+        "body": 1.02,
+        "height": 1.84
+      },
+      "colors": {
+        "skin": "#27B3C2",
+        "hair": "#0B526F",
+        "clothes": "#654B38"
+      }
+    },
+    {
+      "id": "oxygen_rayan_41",
+      "name": "OXYGEN Rayan",
+      "hair": "spiky",
+      "outfit": "sports_kit",
+      "proportions": {
+        "head": 1.08,
+        "body": 1,
+        "height": 1.8
+      },
+      "colors": {
+        "skin": "#42C6CE",
+        "hair": "#166D91",
+        "clothes": "#315A47"
+      }
+    },
+    {
+      "id": "oxygen_jana_42",
+      "name": "OXYGEN Jana",
+      "hair": "swept",
+      "outfit": "hoodie",
+      "proportions": {
+        "head": 1.02,
+        "body": 0.94,
+        "height": 1.72
+      },
+      "colors": {
+        "skin": "#159DBB",
+        "hair": "#164C72",
+        "clothes": "#7B3D56"
+      }
+    },
+    {
+      "id": "oxygen_malik_43",
+      "name": "OXYGEN Malik",
+      "hair": "curly",
+      "outfit": "hoodie",
+      "proportions": {
+        "head": 0.98,
+        "body": 1.08,
+        "height": 1.88
+      },
+      "colors": {
+        "skin": "#20B9D8",
+        "hair": "#087DAA",
+        "clothes": "#17191F"
+      }
+    },
+    {
+      "id": "oxygen_hana_44",
+      "name": "OXYGEN Hana",
+      "hair": "long",
+      "outfit": "jacket",
+      "proportions": {
+        "head": 1.12,
+        "body": 1.02,
+        "height": 1.76
+      },
+      "colors": {
+        "skin": "#32C7D9",
+        "hair": "#124E75",
+        "clothes": "#202A36"
+      }
+    },
+    {
+      "id": "oxygen_amir_45",
+      "name": "OXYGEN Amir",
+      "hair": "cap",
+      "outfit": "shirt",
+      "proportions": {
+        "head": 1,
+        "body": 1,
+        "height": 1.84
+      },
+      "colors": {
+        "skin": "#19AFC9",
+        "hair": "#0A668E",
+        "clothes": "#473C68"
+      }
+    },
+    {
+      "id": "oxygen_layla_46",
+      "name": "OXYGEN Layla",
+      "hair": "bun",
+      "outfit": "uniform",
+      "proportions": {
+        "head": 1.08,
+        "body": 0.94,
+        "height": 1.8
+      },
+      "colors": {
+        "skin": "#64D8E5",
+        "hair": "#145D78",
+        "clothes": "#2B3C49"
+      }
+    },
+    {
+      "id": "oxygen_fadi_47",
+      "name": "OXYGEN Fadi",
+      "hair": "short",
+      "outfit": "coat",
+      "proportions": {
+        "head": 1.02,
+        "body": 1.08,
+        "height": 1.72
+      },
+      "colors": {
+        "skin": "#27B3C2",
+        "hair": "#0B526F",
+        "clothes": "#654B38"
+      }
+    },
+    {
+      "id": "oxygen_rita_48",
+      "name": "OXYGEN Rita",
+      "hair": "headphones",
+      "outfit": "sports_kit",
+      "proportions": {
+        "head": 0.98,
+        "body": 1.02,
+        "height": 1.88
+      },
+      "colors": {
+        "skin": "#42C6CE",
+        "hair": "#166D91",
+        "clothes": "#315A47"
+      }
+    },
+    {
+      "id": "oxygen_ziad_49",
+      "name": "OXYGEN Ziad",
+      "hair": "wavy",
+      "outfit": "hoodie",
+      "proportions": {
+        "head": 1.12,
+        "body": 1,
+        "height": 1.76
+      },
+      "colors": {
+        "skin": "#159DBB",
+        "hair": "#164C72",
+        "clothes": "#7B3D56"
+      }
+    },
+    {
+      "id": "oxygen_mariam_50",
+      "name": "OXYGEN Mariam",
+      "hair": "braided",
+      "outfit": "hoodie",
+      "proportions": {
+        "head": 1,
+        "body": 0.94,
+        "height": 1.84
+      },
+      "colors": {
+        "skin": "#20B9D8",
+        "hair": "#087DAA",
+        "clothes": "#17191F"
+      }
+    },
+    {
+      "id": "oxygen_hadi_51",
+      "name": "OXYGEN Hadi",
+      "hair": "spiky",
+      "outfit": "jacket",
+      "proportions": {
+        "head": 1.08,
+        "body": 1.08,
+        "height": 1.8
+      },
+      "colors": {
+        "skin": "#32C7D9",
+        "hair": "#124E75",
+        "clothes": "#202A36"
+      }
+    },
+    {
+      "id": "oxygen_sana_52",
+      "name": "OXYGEN Sana",
+      "hair": "swept",
+      "outfit": "shirt",
+      "proportions": {
+        "head": 1.02,
+        "body": 1.02,
+        "height": 1.72
+      },
+      "colors": {
+        "skin": "#19AFC9",
+        "hair": "#0A668E",
+        "clothes": "#473C68"
+      }
+    },
+    {
+      "id": "oxygen_basil_53",
+      "name": "OXYGEN Basil",
+      "hair": "curly",
+      "outfit": "uniform",
+      "proportions": {
+        "head": 0.98,
+        "body": 1,
+        "height": 1.88
+      },
+      "colors": {
+        "skin": "#64D8E5",
+        "hair": "#145D78",
+        "clothes": "#2B3C49"
+      }
+    },
+    {
+      "id": "oxygen_tia_54",
+      "name": "OXYGEN Tia",
+      "hair": "long",
+      "outfit": "coat",
+      "proportions": {
+        "head": 1.12,
+        "body": 0.94,
+        "height": 1.76
+      },
+      "colors": {
+        "skin": "#27B3C2",
+        "hair": "#0B526F",
+        "clothes": "#654B38"
+      }
+    },
+    {
+      "id": "oxygen_idris_55",
+      "name": "OXYGEN Idris",
+      "hair": "cap",
+      "outfit": "sports_kit",
+      "proportions": {
+        "head": 1,
+        "body": 1.08,
+        "height": 1.84
+      },
+      "colors": {
+        "skin": "#42C6CE",
+        "hair": "#166D91",
+        "clothes": "#315A47"
+      }
+    },
+    {
+      "id": "oxygen_mona_56",
+      "name": "OXYGEN Mona",
+      "hair": "bun",
+      "outfit": "hoodie",
+      "proportions": {
+        "head": 1.08,
+        "body": 1.02,
+        "height": 1.8
+      },
+      "colors": {
+        "skin": "#159DBB",
+        "hair": "#164C72",
+        "clothes": "#7B3D56"
+      }
+    },
+    {
+      "id": "oxygen_eli_57",
+      "name": "OXYGEN Eli",
+      "hair": "short",
+      "outfit": "hoodie",
+      "proportions": {
+        "head": 1.02,
+        "body": 1,
+        "height": 1.72
+      },
+      "colors": {
+        "skin": "#20B9D8",
+        "hair": "#087DAA",
+        "clothes": "#17191F"
+      }
+    },
+    {
+      "id": "oxygen_ruba_58",
+      "name": "OXYGEN Ruba",
+      "hair": "headphones",
+      "outfit": "jacket",
+      "proportions": {
+        "head": 0.98,
+        "body": 0.94,
+        "height": 1.88
+      },
+      "colors": {
+        "skin": "#32C7D9",
+        "hair": "#124E75",
+        "clothes": "#202A36"
+      }
+    },
+    {
+      "id": "oxygen_amin_59",
+      "name": "OXYGEN Amin",
+      "hair": "wavy",
+      "outfit": "shirt",
+      "proportions": {
+        "head": 1.12,
+        "body": 1.08,
+        "height": 1.76
+      },
+      "colors": {
+        "skin": "#19AFC9",
+        "hair": "#0A668E",
+        "clothes": "#473C68"
+      }
+    },
+    {
+      "id": "oxygen_dalia_60",
+      "name": "OXYGEN Dalia",
+      "hair": "braided",
+      "outfit": "uniform",
+      "proportions": {
+        "head": 1,
+        "body": 1.02,
+        "height": 1.84
+      },
+      "colors": {
+        "skin": "#64D8E5",
+        "hair": "#145D78",
+        "clothes": "#2B3C49"
+      }
+    },
+    {
+      "id": "oxygen_soren_61",
+      "name": "OXYGEN Soren",
+      "hair": "spiky",
+      "outfit": "coat",
+      "proportions": {
+        "head": 1.08,
+        "body": 1,
+        "height": 1.8
+      },
+      "colors": {
+        "skin": "#27B3C2",
+        "hair": "#0B526F",
+        "clothes": "#654B38"
+      }
+    },
+    {
+      "id": "oxygen_mika_62",
+      "name": "OXYGEN Mika",
+      "hair": "swept",
+      "outfit": "sports_kit",
+      "proportions": {
+        "head": 1.02,
+        "body": 0.94,
+        "height": 1.72
+      },
+      "colors": {
+        "skin": "#42C6CE",
+        "hair": "#166D91",
+        "clothes": "#315A47"
+      }
+    },
+    {
+      "id": "oxygen_rafi_63",
+      "name": "OXYGEN Rafi",
+      "hair": "curly",
+      "outfit": "hoodie",
+      "proportions": {
+        "head": 0.98,
+        "body": 1.08,
+        "height": 1.88
+      },
+      "colors": {
+        "skin": "#159DBB",
+        "hair": "#164C72",
+        "clothes": "#7B3D56"
+      }
+    },
+    {
+      "id": "oxygen_elio_64",
+      "name": "OXYGEN Elio",
+      "hair": "long",
+      "outfit": "hoodie",
+      "proportions": {
+        "head": 1.12,
+        "body": 1.02,
+        "height": 1.76
+      },
+      "colors": {
+        "skin": "#20B9D8",
+        "hair": "#087DAA",
+        "clothes": "#17191F"
+      }
+    },
+    {
+      "id": "oxygen_nell_65",
+      "name": "OXYGEN Nell",
+      "hair": "cap",
+      "outfit": "jacket",
+      "proportions": {
+        "head": 1,
+        "body": 1,
+        "height": 1.84
+      },
+      "colors": {
+        "skin": "#32C7D9",
+        "hair": "#124E75",
+        "clothes": "#202A36"
+      }
+    },
+    {
+      "id": "oxygen_ayla_66",
+      "name": "OXYGEN Ayla",
+      "hair": "bun",
+      "outfit": "shirt",
+      "proportions": {
+        "head": 1.08,
+        "body": 0.94,
+        "height": 1.8
+      },
+      "colors": {
+        "skin": "#19AFC9",
+        "hair": "#0A668E",
+        "clothes": "#473C68"
+      }
+    },
+    {
+      "id": "oxygen_cato_67",
+      "name": "OXYGEN Cato",
+      "hair": "short",
+      "outfit": "uniform",
+      "proportions": {
+        "head": 1.02,
+        "body": 1.08,
+        "height": 1.72
+      },
+      "colors": {
+        "skin": "#64D8E5",
+        "hair": "#145D78",
+        "clothes": "#2B3C49"
+      }
+    },
+    {
+      "id": "oxygen_vera_68",
+      "name": "OXYGEN Vera",
+      "hair": "headphones",
+      "outfit": "coat",
+      "proportions": {
+        "head": 0.98,
+        "body": 1.02,
+        "height": 1.88
+      },
+      "colors": {
+        "skin": "#27B3C2",
+        "hair": "#0B526F",
+        "clothes": "#654B38"
+      }
+    },
+    {
+      "id": "oxygen_ivo_69",
+      "name": "OXYGEN Ivo",
+      "hair": "wavy",
+      "outfit": "sports_kit",
+      "proportions": {
+        "head": 1.12,
+        "body": 1,
+        "height": 1.76
+      },
+      "colors": {
+        "skin": "#42C6CE",
+        "hair": "#166D91",
+        "clothes": "#315A47"
+      }
+    },
+    {
+      "id": "oxygen_suri_70",
+      "name": "OXYGEN Suri",
+      "hair": "braided",
+      "outfit": "hoodie",
+      "proportions": {
+        "head": 1,
+        "body": 0.94,
+        "height": 1.84
+      },
+      "colors": {
+        "skin": "#159DBB",
+        "hair": "#164C72",
+        "clothes": "#7B3D56"
+      }
+    }
   ],
-  "hair_styles":["spiky","swept","curly","long","cap"],
-  "outfits":["hoodie","jacket","shirt","uniform"],
-  "expression_presets":["neutral","confident","happy","surprised","angry","curious","blink"],
-  "visemes":["rest","A","E","O","U","M","B","P","F","L"]
+  "hair_styles": [
+    "spiky",
+    "swept",
+    "curly",
+    "long",
+    "cap",
+    "bun",
+    "short",
+    "headphones",
+    "wavy",
+    "braided"
+  ],
+  "outfits": [
+    "hoodie",
+    "jacket",
+    "shirt",
+    "uniform",
+    "coat",
+    "sports_kit"
+  ],
+  "expression_presets": [
+    "neutral",
+    "confident",
+    "happy",
+    "surprised",
+    "angry",
+    "curious",
+    "blink"
+  ],
+  "visemes": [
+    "rest",
+    "A",
+    "E",
+    "O",
+    "U",
+    "M",
+    "B",
+    "P",
+    "F",
+    "L"
+  ]
 }
