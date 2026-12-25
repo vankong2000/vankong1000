@@ -33,9 +33,10 @@ def test_2d_renderer_invokes_original_canvas_script(monkeypatch, tmp_path):
 
     monkeypatch.setattr(renderer.shutil, "which", lambda name: "/usr/bin/ffmpeg")
     monkeypatch.setattr(renderer.subprocess, "run", fake_run)
-    result = renderer.render_2d("rain", tmp_path, width=1280, frames=12, edit={"stop": 68})
+    result = renderer.render_2d("rain", tmp_path, width=1280, frames=12, fps=60, edit={"stop": 68})
     assert result["ok"] is True
-    assert result["engine"] == "canvas-2d"
+    assert result["engine"] == "canvas-2d-cartoon"
     assert result["outputs"] == [str(tmp_path / "rain.mp4")]
     assert "scripts/render.py" in calls["command"][1]
+    assert calls["command"][calls["command"].index("--fps") + 1] == "60"
     assert calls["kwargs"]["cwd"] == renderer.REPOSITORY_ROOT
