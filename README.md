@@ -1,53 +1,36 @@
-# OXYGEN Forge — Hybrid 2D + 3D Story Production
+# OXYGEN Forge — 2D Cartoon Production
 
-OXYGEN Forge combines the original editable Canvas 2D story engine with a procedural Blender 3D engine. The original 2D artwork is preserved and exposed through the same Python CLI; Blender adds a separate 3D production path.
+OXYGEN Forge is now centered on the original editable **2D cartoon** production system for IF OXYGEN. The Blender/Three.js work remains isolated as an optional experimental backend; it is not the default character or episode pipeline.
 
-## Two render engines
+## Primary 2D engine
 
-| Engine | Source | Native output |
-|---|---|---|
-| 2D Canvas | `index.html`, `draw.js`, `rain.js`, `details.js`, `timing.js`, `settings.js` | H.264 MP4, 1920×1080, 25 fps |
-| 3D Blender | `oxygen_forge/blender/`, character/environment libraries | H.264 MP4, project-configured resolution and fps (default 1080p/60) |
+The hand-authored Canvas scenes are the source of truth:
+- `index.html`, `draw.js`, `rain.js`, `details.js`, `timing.js`, `settings.js`
+- Unified Python command: `oxygen-forge render-2d`
+- Scenes: `speed`, `rank`, `bottle`, `grip`, `rain`, `verdict`, or `all`
+- Delivery: 1920×1080, 60 fps MP4 by default. FFmpeg motion-compensated interpolation converts the original 25 fps Canvas animation to the delivery rate.
 
-## Existing 2D scenes preserved
-
-- `rain`: complete story demonstration with original soundtrack
-- `speed`, `rank`, `bottle`, `grip`, `verdict`: editable scene inserts
-- 17 measured reference frames, six contact sheets, timing CSVs, original voice takes, font, and visual direction notes remain in the repository.
-
-## Quick start
-
-Install Python dependencies, FFmpeg, and Playwright Chromium:
-
+Install:
 ```bash
 python -m pip install -e .
 python -m pip install -r requirements.txt
 python -m playwright install chromium
 ```
 
-Render an original 2D scene through the unified OXYGEN CLI:
-
+Render:
 ```bash
 oxygen-forge render-2d rain --out renders/2d
-oxygen-forge render-2d all --out renders/all-2d
-oxygen-forge render-2d verdict --edit '{"browLift":2}'
+oxygen-forge render-2d all --out renders/all
 ```
 
-Preview the original 2D controls directly by opening `index.html`.
+## Main character direction
 
-Create and render a 3D project:
+The 2D IF OXYGEN hero uses a cyan/turquoise gradient face, dark graphic contour, recognizable spiky cyan/blue hair and a dark charcoal hoodie. The first Canvas adaptation pass is in `rain.js` and `settings.js`; it still requires a reviewed turnaround sheet and acting tests before final approval.
 
-```bash
-oxygen-forge new-project --name Episode01
-oxygen-forge render projects/Episode01
-```
+## Quality gates
 
-## Hybrid workflow
+Run the dedicated GitHub Actions workflow **OXYGEN Forge — 2D Cartoon Production**. It renders all six scenes and validates the actual MP4 dimensions and frame rate before uploading the clips.
 
-A production can use the 2D Canvas backend for graphic, fast-cut, prop and expressive insert shots, and Blender for 3D character acting and environments. The two backends retain their native frame rates; frame-rate conversion must be explicit in the edit. A fully automatic mixed timeline editor remains a tracked completion gate, not a feature falsely presented as finished.
+A green workflow confirms technical render success, not final artistic approval. Review the rendered frames for character consistency, line quality, acting, backgrounds and transitions before calling a full episode ready.
 
-See [the hybrid architecture and acceptance gates](oxygen_forge/docs/HYBRID_2D_3D.md), [production guide](oxygen_forge/docs/PRODUCTION.md), and [completion gates](oxygen_forge/docs/COMPLETION_GATES.md).
-
-## Important status
-
-The repository contains working 2D scene source and a Blender production prototype with CI smoke tests. It is not yet certified for polished full-length episodes. Full-length renders, dialogue-level lip-sync validation, deformation review, and mixed-timeline acceptance must pass before production sign-off.
+See `oxygen_forge/twod/STYLE_GUIDE.md` for the approved art direction and acceptance criteria. The 3D Blender route is retained as a separate experimental backend only.
