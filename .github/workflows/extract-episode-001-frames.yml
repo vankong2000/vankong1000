@@ -1,0 +1,70 @@
+name: Extract Episode 001 Preview Frames
+on:
+  push:
+    paths:
+      - .github/workflows/extract-episode-001-frames.yml
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download existing render artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: IF-OXYGEN-Episode-001-Gravity
+          run-id: 51775576884
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: source
+      - name: Extract lightweight preview images
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from PIL import Image, ImageOps, ImageDraw
+          import zipfile
+          root = Path("source")
+          zips = list(root.glob("*.zip"))
+          if zips:
+              with zipfile.ZipFile(zips[0]) as z:
+                  z.extractall(root / "unzipped")
+              root = root / "unzipped"
+          candidates = [root / "delivery" / "renders", root / "renders"]
+          render_dir = next((p for p in candidates if p.exists()), None)
+          if render_dir is None:
+              matches = list(root.rglob("frame_0001.png"))
+              if not matches:
+                  raise SystemExit("Could not locate rendered PNG frames in downloaded artifact")
+              render_dir = matches[0].parent
+          out = Path("preview-images")
+          out.mkdir(exist_ok=True)
+          indices = [1, 135, 270, 405, 539]
+          thumbs = []
+          for n in indices:
+              src = render_dir / f"frame_{n:04d}.png"
+              if not src.exists():
+                  continue
+              im = Image.open(src).convert("RGB")
+              im.thumbnail((1280, 720), Image.Resampling.LANCZOS)
+              im.save(out / f"frame_{n:04d}.jpg", quality=86, optimize=True)
+              tile = ImageOps.pad(im, (480, 270))
+              canvas = Image.new("RGB", (480, 300), "white")
+              canvas.paste(tile, (0, 0))
+              ImageDraw.Draw(canvas).text((12, 278), f"Frame {n}", fill="black")
+              thumbs.append(canvas)
+          if not thumbs:
+              raise SystemExit("No requested frames were found")
+          sheet = Image.new("RGB", (960, ((len(thumbs)+1)//2)*300), "#202020")
+          for i, im in enumerate(thumbs):
+              sheet.paste(im, ((i%2)*480, (i//2)*300))
+          sheet.save(out / "contact-sheet.jpg", quality=88, optimize=True)
+          print("Extracted:", sorted(p.name for p in out.iterdir()))
+          PY
+      - name: Upload lightweight preview images
+        uses: actions/upload-artifact@v4
+        with:
+          name: IF-OXYGEN-Gravity-Preview-Images
+          path: preview-images/
+          if-no-files-found: error
+          retention-days: 7
