@@ -57,7 +57,7 @@ jobs:
           python -u -m oxygen_forge.cli render-2d all --width "$OUTPUT_WIDTH" --fps "$OUTPUT_FPS" --out /tmp/oxygen-2d
       - name: Validate MP4 streams and delivery frame rate
         env:
-          OUTPUT_WIDTH: ${{ github.event.inputs.width || '1920' }}
+          OUTPUT_WIDTH: ${{ github.event.inputs.width || '960' }}
           OUTPUT_FPS: ${{ github.event.inputs.fps || '60' }}
         run: |
           set -euo pipefail
