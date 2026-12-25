@@ -43,7 +43,11 @@ def build(project_file):
     cam=bpy.context.object; cam.name="Hero Camera"; cam.data.lens=55
     cam.rotation_euler=(Vector((0,0,1.25))-cam.location).to_track_quat("-Z","Y").to_euler()
     scene=bpy.context.scene; scene.camera=cam
-    scene.render.engine="BLENDER_EEVEE_NEXT"
+    try:
+        scene.render.engine="BLENDER_EEVEE_NEXT"
+    except TypeError:
+        # Blender 4.0 exposes the engine as BLENDER_EEVEE; newer releases use EEVEE_NEXT.
+        scene.render.engine="BLENDER_EEVEE"
     scene.render.resolution_x=int(data.get("resolution",[1920,1080])[0])
     scene.render.resolution_y=int(data.get("resolution",[1920,1080])[1])
     scene.render.resolution_percentage=100; scene.render.fps=int(data.get("fps",60))
