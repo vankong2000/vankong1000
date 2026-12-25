@@ -1,0 +1,12 @@
+{
+ "$schema":"https://json-schema.org/draft/2020-12/schema",
+ "title":"OXYGEN character performance",
+ "type":"object",
+ "properties":{
+  "body_style":{"enum":["explainer","walk","react","idle"]},
+  "camera_move":{"enum":["push_in","orbit","static","reveal"]},
+  "environment":{"enum":["studio","sunset_city","science_lab","desert","forest","space"]},
+  "lighting":{"enum":["cinematic","softbox","dramatic"]},
+  "cues":{"type":"array","items":{"type":"object","required":["frame"],"properties":{"frame":{"type":"integer","minimum":1},"expression":{"type":"string"},"viseme":{"type":"string"}}}}
+ }
+}
