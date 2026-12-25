@@ -27,6 +27,9 @@ def render_project(project, blender=None, ffmpeg=None):
     for stale in (root/"renders").glob("frame_*.png"): stale.unlink()
     build=Path(__file__).resolve().parents[1]/"blender"/"build_scene.py"
     blender_output=_command([blender,"-b","--python",str(build),"--",str(root/"project.json")])
+    # Keep the complete Blender build log beside the render report. It includes
+    # the object audit emitted by build_scene.py and makes visual regressions traceable.
+    (root/"reports"/"blender_build.log").write_text(blender_output)
     rendered_frames=sorted((root/"renders").glob("frame_*.png"))
     if not rendered_frames:
         raise RuntimeError("Blender finished without producing frame_*.png files. Blender output:\n"+blender_output[-5000:])
