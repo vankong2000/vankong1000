@@ -11,7 +11,7 @@ from characters.library import get_character
 from advanced_rig import build_advanced_rig, animate_face
 sys.path.insert(0,str(HERE.parent/"animation"))
 from smooth_weights import apply_smooth_weights
-from body_performance import animate_body, animate_camera
+from body_performance import animate_body, animate_camera\nfrom motion_library import build_motion, SUPPORTED_MOTIONS
 from environment_library import setup_environment
 sys.path.insert(0,str(HERE.parent/"audio"))
 from lipsync import import_rhubarb_cues
@@ -55,7 +55,7 @@ def build(project_file):
     scene.render.image_settings.file_format="PNG"; scene.render.image_settings.color_mode="RGBA"
     scene.render.filepath=str(root/"renders"/"frame_")
     scene.view_settings.view_transform="AgX"
-    animate_body(rig,scene.frame_start,scene.frame_end,perf.get("body_style","explainer"))
+    motion_name=perf.get("motion")\n    if motion_name:\n        if motion_name not in SUPPORTED_MOTIONS:\n            raise ValueError("Unsupported OXYGEN motion: "+str(motion_name))\n        motion_result=build_motion(rig,scene.frame_start,scene.render.fps,motion_name,\n                                   cycles=int(perf.get("motion_cycles",2)),\n                                   intensity=float(perf.get("motion_intensity",1.0)))\n        scene.frame_end=max(scene.frame_end,motion_result["end"])\n        scene["oxygen_motion"]=motion_name\n    else:\n        motion_result=None\n        animate_body(rig,scene.frame_start,scene.frame_end,perf.get("body_style","explainer"))
     animate_camera(cam,(0,0,1.38),scene.frame_start,scene.frame_end,perf.get("camera_move","push_in"))
     # Prefer audio-aligned Rhubarb mouth cues when an alignment file exists.
     rhubarb=root/"audio"/"rhubarb.json"
