@@ -21,6 +21,7 @@ def main(argv=None):
  t=s.add_parser('timeline-validate',help='Validate and export a hybrid 2D/3D/audio edit timeline'); t.add_argument('timeline',type=Path); t.add_argument('--report',type=Path,default=Path('timeline-report.json'))
  tr=s.add_parser('timeline-render',help='Render a hybrid 2D/3D/audio/SRT edit timeline with FFmpeg'); tr.add_argument('timeline',type=Path); tr.add_argument('--out',type=Path,default=Path('output.mp4')); tr.add_argument('--base-dir',type=Path,default=Path('.')); tr.add_argument('--ffmpeg')
  q=s.add_parser('pipeline'); q.add_argument('project',type=Path)
+ ti=s.add_parser('import-threejs',help='Convert a Three.js Studio scene JSON into a Blender-ready OXYGEN project'); ti.add_argument('scene',type=Path); ti.add_argument('--out',type=Path,default=Path('projects/ThreeJS-Scene')); ti.add_argument('--fps',type=int,default=60); ti.add_argument('--frames',type=int,default=180)
  a=p.parse_args(argv)
  if a.cmd=='doctor': result=doctor()
  elif a.cmd=='characters': result={'characters':list_characters(),'count':len(list_characters())}
@@ -44,6 +45,9 @@ def main(argv=None):
  elif a.cmd=='timeline-render':
   from .production.timeline import load_timeline,render_timeline
   result=render_timeline(load_timeline(a.timeline),a.out,a.base_dir,a.ffmpeg)
+ elif a.cmd=='import-threejs':
+  from .integrations.threejs import import_threejs_scene
+  result=import_threejs_scene(a.scene,a.out,fps=a.fps,frame_end=a.frames)
  else:
   from .production.pipeline import run
   result=run(a.project)
