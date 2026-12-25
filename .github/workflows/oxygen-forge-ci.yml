@@ -7,14 +7,32 @@ on:
   workflow_dispatch:
 jobs:
   tests:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+      - name: Install Blender and FFmpeg system runtime
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender ffmpeg
+          blender --version
+          ffmpeg -version
+          ffprobe -version
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: python -m pip install --upgrade pip
-      - run: python -m pip install -r oxygen_forge/requirements.txt
-      - run: python -m pip install -e .
-      - run: python -m pytest oxygen_forge/tests -q
-      - run: python -m oxygen_forge.cli doctor
+      - name: Install OXYGEN Forge Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r oxygen_forge/requirements.txt
+          python -m pip install -e .
+      - name: Verify Blender Python runtime
+        run: blender --background --factory-startup --python-expr "import bpy; print('OXYGEN_BLENDER_RUNTIME_OK', bpy.app.version_string)"
+      - name: Verify FFmpeg encoders and ffprobe
+        run: |
+          ffmpeg -hide_banner -encoders | grep -E 'libx264|mpeg4'
+          ffprobe -version
+      - name: Run Python test suite
+        run: python -m pytest oxygen_forge/tests -q
+      - name: Run environment doctor
+        run: python -m oxygen_forge.cli doctor
