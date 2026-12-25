@@ -45,7 +45,7 @@ def render_project(project, blender=None, ffmpeg=None):
         mix_audio(audio_inputs,mixed)
         final=root/"renders"/(root.name+"_final.mp4")
         _command([ffmpeg,"-y","-i",str(output),"-i",str(mixed),"-map","0:v:0","-map","1:a:0",
-                  "-c:v","copy","-c:a","aac","-b:a","192k","-shortest",str(final)])
+                  "-c:v","copy","-c:a","aac","-b:a","192k","-af","apad","-shortest",str(final)])
         output=final
     qc=inspect_video(output,data.get("fps",60),*data.get("resolution",[1920,1080]))
     report={"finished":datetime.now(timezone.utc).isoformat(),"video":str(output),
