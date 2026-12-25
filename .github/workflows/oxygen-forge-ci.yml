@@ -46,6 +46,10 @@ jobs:
           ffprobe -version
       - name: Run Python test suite
         run: python -m pytest oxygen_forge/tests -q
+      - name: Validate hybrid timeline CLI example
+        run: |
+          python -m oxygen_forge.cli timeline-validate oxygen_forge/examples/hybrid_timeline.json --report /tmp/oxygen-timeline-report.json
+          test -s /tmp/oxygen-timeline-report.json
       - name: Run environment doctor
         run: python -m oxygen_forge.cli doctor
       - name: Smoke test original 2D Canvas scenes through OXYGEN CLI
