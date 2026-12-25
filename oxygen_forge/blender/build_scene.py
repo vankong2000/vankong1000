@@ -37,9 +37,9 @@ def build(project_file):
     perf=json.loads(perf_file.read_text()) if perf_file.exists() else {}
     env_name=perf.get("environment","studio"); light_name=perf.get("lighting","cinematic")
     setup_environment(env_name,light_name)
-    bpy.ops.object.camera_add(location=(3.3,-8.5,3.0))
-    cam=bpy.context.object; cam.name="OXYGEN Cinematic Camera"; cam.data.lens=50
-    cam.rotation_euler=(Vector((0,0,1.2))-cam.location).to_track_quat("-Z","Y").to_euler()
+    bpy.ops.object.camera_add(location=(2.7,-5.8,2.25))
+    cam=bpy.context.object; cam.name="OXYGEN Cinematic Camera"; cam.data.lens=62
+    cam.rotation_euler=(Vector((0,0,1.38))-cam.location).to_track_quat("-Z","Y").to_euler()
     scene=bpy.context.scene; scene.camera=cam
     try: scene.render.engine="BLENDER_EEVEE_NEXT"
     except TypeError: scene.render.engine="BLENDER_EEVEE"
@@ -53,7 +53,7 @@ def build(project_file):
     scene.render.filepath=str(root/"renders"/"frame_")
     scene.view_settings.view_transform="AgX"
     animate_body(rig,scene.frame_start,scene.frame_end,perf.get("body_style","explainer"))
-    animate_camera(cam,(0,0,1.2),scene.frame_start,scene.frame_end,perf.get("camera_move","push_in"))
+    animate_camera(cam,(0,0,1.38),scene.frame_start,scene.frame_end,perf.get("camera_move","push_in"))
     # Prefer audio-aligned Rhubarb mouth cues when an alignment file exists.
     rhubarb=root/"audio"/"rhubarb.json"
     if rhubarb.exists():
