@@ -36,3 +36,17 @@ jobs:
         run: python -m pytest oxygen_forge/tests -q
       - name: Run environment doctor
         run: python -m oxygen_forge.cli doctor
+      - name: End-to-end Blender render smoke test
+        run: |
+          python -m oxygen_forge.cli new-project --name CI-Smoke --out /tmp/oxygen-forge-ci
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p = Path('/tmp/oxygen-forge-ci/CI-Smoke/project.json')
+          data = json.loads(p.read_text())
+          data.update({'resolution': [320, 180], 'frame_end': 3, 'fps': 24})
+          p.write_text(json.dumps(data, indent=2))
+          PY
+          python -m oxygen_forge.cli render /tmp/oxygen-forge-ci/CI-Smoke
+          test -s /tmp/oxygen-forge-ci/CI-Smoke/renders/CI-Smoke.mp4
+          test -s /tmp/oxygen-forge-ci/CI-Smoke/reports/render_report.json
