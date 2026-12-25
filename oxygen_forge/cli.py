@@ -2,12 +2,28 @@ import argparse,json,sys
 from pathlib import Path
 from .core.project import create_project,validate_project
 from .core.doctor import doctor
+from .characters.generator import generate_character
+from .characters.library import CharacterLibrary
+
 def main(argv=None):
- p=argparse.ArgumentParser(prog='oxygen-forge'); s=p.add_subparsers(dest='cmd',required=True); s.add_parser('doctor')
+ p=argparse.ArgumentParser(prog='oxygen-forge'); s=p.add_subparsers(dest='cmd',required=True)
+ s.add_parser('doctor')
  n=s.add_parser('new-project'); n.add_argument('--name',required=True); n.add_argument('--out',default='projects')
- v=s.add_parser('validate'); v.add_argument('project',type=Path); a=p.parse_args(argv)
- if a.cmd=='doctor': r=doctor()
- elif a.cmd=='new-project': r={'created':str(create_project(a.name,Path(a.out)))}
- else: r=validate_project(a.project)
- print(json.dumps(r,indent=2)); return 0 if r.get('ok',True) else 2
+ v=s.add_parser('validate'); v.add_argument('project',type=Path)
+ c=s.add_parser('character'); c.add_argument('--seed',type=int,required=True); c.add_argument('--name',default='Hero'); c.add_argument('--out',type=Path,default=Path('character.json'))
+ r=s.add_parser('render'); r.add_argument('project',type=Path); r.add_argument('--blender'); r.add_argument('--ffmpeg')
+ q=s.add_parser('pipeline'); q.add_argument('project',type=Path)
+ a=p.parse_args(argv)
+ if a.cmd=='doctor': result=doctor()
+ elif a.cmd=='new-project': result={'created':str(create_project(a.name,Path(a.out)))}
+ elif a.cmd=='validate': result=validate_project(a.project)
+ elif a.cmd=='character':
+  result=generate_character(a.seed,a.name); a.out.parent.mkdir(parents=True,exist_ok=True); a.out.write_text(json.dumps(result,indent=2))
+ elif a.cmd=='render':
+  from .production.runner import render_project
+  result=render_project(a.project,a.blender,a.ffmpeg)
+ else:
+  from .production.pipeline import run
+  result=run(a.project)
+ print(json.dumps(result,indent=2)); return 0 if result.get('ok',True) else 2
 if __name__=='__main__': sys.exit(main())

@@ -1,30 +1,22 @@
 # OXYGEN Forge
 
-OXYGEN Forge is a modular foundation for producing stylized 3D animated story videos. The repository keeps the original project intact and adds this isolated engine package.
+OXYGEN Forge is a modular toolkit for procedural stylized 3D animated story production.
 
-## Requirements
-- Python 3.10+
-- Blender 3.6+ for scene generation (install separately)
-- FFmpeg/ffprobe for encoding and media inspection (install separately)
-
-## Install
-
+## Install and start
 ```bash
-python -m pip install -e ./oxygen_forge
+python -m pip install -e .
 oxygen-forge doctor
-oxygen-forge new-project --name MyEpisode --out projects
-oxygen-forge validate projects/MyEpisode
+oxygen-forge new-project --name Episode01 --out projects
+oxygen-forge character --seed 42 --name Hero --out projects/Episode01/assets/characters/hero.json
+oxygen-forge render projects/Episode01
 ```
 
-## Implemented modules
-- Project scaffolding and validation; deterministic character parameter presets.
-- Frame timeline utilities and reusable action-clip definitions.
-- Shot planner with contiguous frame ranges; camera framing presets.
-- JSON environment registry; SRT subtitle writer; FFmpeg audio/video helpers.
-- Blender proof-of-concept scene builder and FFprobe-based output checks.
-- GitHub Actions Python test workflow.
+## Current capabilities
+- Project scaffolding, validation, JSON character presets and deterministic character variations.
+- Procedural Blender character geometry (head, facial features, selectable hair silhouettes, hoodie and sleeves) and a basic editable root/spine/head bone hierarchy.
+- Background Blender scene generation, PNG frame sequence rendering, FFmpeg H.264 encoding and ffprobe FPS/resolution QC through `oxygen-forge render`.
+- Timeline/action/shot planning, camera presets, environment registry, subtitles and audio helper modules.
+- Automated Python tests in GitHub Actions.
 
-## Important scope boundary
-This is a working modular foundation, not a finished one-click studio. A production-ready character mesh library, full humanoid rig/IK, facial rig and lip-sync, procedural environment catalog, shot-by-shot animation authoring, render farm, and final reference-matched episode still require implementation and Blender runtime validation. Blender and FFmpeg are external applications and are not installed into a GitHub repository by committing code.
-
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/ROADMAP.md](docs/ROADMAP.md).
+## Honest production boundary
+The included character rig uses rigid bone parenting, not deforming skin weights. Full IK/FK controls, production facial shape keys, phoneme lip-sync, a large curated mesh/wardrobe library, procedural environment catalog, render farm, and visual reference matching are not complete. Blender/FFmpeg must be installed on the machine that runs `oxygen-forge render`; uploading code to GitHub does not install them on a user's device. See [docs/PRODUCTION.md](docs/PRODUCTION.md) and [docs/ROADMAP.md](docs/ROADMAP.md).

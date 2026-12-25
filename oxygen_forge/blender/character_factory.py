@@ -1,0 +1,107 @@
+"""Procedural, parameter-driven stylized character builder for Blender.
+
+Run only inside Blender's Python runtime. Creates a reusable character collection,
+a basic bone hierarchy, face controls, and configurable hair/outfit geometry.
+"""
+import bpy, math
+from mathutils import Vector
+
+def _mat(name, color, roughness=0.72):
+    m=bpy.data.materials.get(name) or bpy.data.materials.new(name)
+    m.diffuse_color=(*color,1); m.roughness=roughness
+    return m
+
+def _sphere(name, loc, scale, mat, collection):
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=20, location=loc)
+    o=bpy.context.object; o.name=name; o.scale=scale
+    if mat: o.data.materials.append(mat)
+    for p in o.data.polygons: p.use_smooth=True
+    for c in list(o.users_collection): c.objects.unlink(o)
+    collection.objects.link(o)
+    return o
+
+def _cone(name, loc, radius, depth, mat, collection, rotation=(0,0,0)):
+    bpy.ops.mesh.primitive_cone_add(vertices=20, radius1=radius, radius2=0.015,
+                                   depth=depth, location=loc, rotation=rotation)
+    o=bpy.context.object; o.name=name
+    if mat: o.data.materials.append(mat)
+    for c in list(o.users_collection): c.objects.unlink(o)
+    collection.objects.link(o)
+    return o
+
+def build_character(spec, collection=None):
+    """Build a stylized 3D character. spec accepts name, colors, hair, outfit, proportions."""
+    collection=collection or bpy.data.collections.new(spec.get("name","OXYGEN Character"))
+    if collection.name not in bpy.data.collections: bpy.context.scene.collection.children.link(collection)
+    colors=spec.get("colors",{})
+    def rgb(value, fallback):
+        if isinstance(value,str) and value.startswith("#"):
+            return tuple(int(value[i:i+2],16)/255 for i in (1,3,5))
+        return fallback
+    skin=_mat("OF Skin "+spec.get("id","default"),rgb(colors.get("skin"),(.02,.65,.82)))
+    hairmat=_mat("OF Hair "+spec.get("id","default"),rgb(colors.get("hair"),(.02,.42,.68)))
+    cloth=_mat("OF Outfit "+spec.get("id","default"),rgb(colors.get("clothes"),(.025,.03,.05)))
+    white=_mat("OF Eye White",(.96,.98,1)); black=_mat("OF Pupil",(.012,.018,.025))
+    prop=spec.get("proportions",{}); hs=float(prop.get("head",1)); bs=float(prop.get("body",1))
+    height=float(prop.get("height",1.8)); unit=height/1.8
+    made=[]
+    def add(o,bone=None):
+        made.append((o,bone)); return o
+    add(_sphere("Body | "+spec.get("name","Character"),(0,0,.82*unit),(.48*bs,.32*bs,.62*unit),cloth,collection),"spine")
+    add(_sphere("Head | "+spec.get("name","Character"),(0,0,1.72*unit),(.57*hs,.52*hs,.59*hs),skin,collection),"head")
+    for side in (-1,1):
+        x=side*.205*hs
+        add(_sphere("Eye", (x,-.477*hs,1.79*unit),(.105*hs,.055,.145*hs),white,collection),"head")
+        add(_sphere("Pupil",(x,-.526*hs,1.79*unit),(.047*hs,.026,.082*hs),black,collection),"head")
+        brow=_sphere("Expressive Brow",(x,-.49*hs,1.99*unit),(.13*hs,.035,.035*hs),hairmat,collection)
+        brow.rotation_euler.y=side*-.12; add(brow,"head")
+    # Nose and smile are distinct editable objects.
+    add(_sphere("Nose",(0,-.525*hs,1.68*unit),(.055,.06,.075),skin,collection),"head")
+    mouth=add(_sphere("Mouth | neutral",(0,-.505*hs,1.52*unit),(.13*hs,.025,.035*hs),black,collection),"head")
+    # Hair silhouettes support deterministic variation from character presets.
+    style=spec.get("hair","spiky")
+    if style in ("spiky","swept"):
+        for i in range(9):
+            a=2*math.pi*i/9
+            x=.35*hs*math.cos(a); y=.25*hs*math.sin(a)
+            h=.42*hs*(1.0 if i%3 else 1.25)
+            o=_cone("Hair spike",(x,y,2.15*unit+h*.22),.17*hs,h,hairmat,collection,
+                    (math.sin(a)*.42,math.cos(a)*.42,0)); add(o,"head")
+    elif style=="curly":
+        for i in range(13):
+            a=2*math.pi*i/13
+            add(_sphere("Curl",(.4*hs*math.cos(a),.28*hs*math.sin(a),2.13*unit),
+                        (.19*hs,.18*hs,.18*hs),hairmat,collection),"head")
+    else:
+        add(_sphere("Hair cap",(0,0,2.12*unit),(.56*hs,.51*hs,.25*hs),hairmat,collection),"head")
+        if style=="long":
+            for side in (-1,1):
+                add(_sphere("Long hair",(side*.48*hs,.05,1.75*unit),(.15*hs,.19,.48*unit),hairmat,collection),"head")
+    # Hoodie hood and sleeves create a readable silhouette.
+    if spec.get("outfit","hoodie")=="hoodie":
+        add(_sphere("Hood",(0,.22,.98*unit),(.37,.22,.42*unit),cloth,collection),"spine")
+    for side in (-1,1):
+        sleeve=_sphere("Sleeve",(side*.52*bs,0,1.02*unit),(.19*bs,.2,.48*unit),cloth,collection)
+        sleeve.rotation_euler.y=side*-.28; add(sleeve,"spine")
+    # Minimal humanoid armature: bones are useful rig anchors; rigid bone parenting
+    # keeps generated parts controllable without claiming skin-weight deformation.
+    arm_data=bpy.data.armatures.new("OF Rig "+spec.get("id","character"))
+    arm=bpy.data.objects.new("RIG | "+spec.get("name","Character"),arm_data); collection.objects.link(arm)
+    bpy.context.view_layer.objects.active=arm; arm.select_set(True)
+    bpy.ops.object.mode_set(mode="EDIT")
+    bones={"root":((0,0,0),(0,0,.25)),"spine":((0,0,.25),(0,0,1.35*unit)),
+           "head":((0,0,1.35*unit),(0,0,2.25*unit))}
+    for name,(a,b) in bones.items():
+        bone=arm_data.edit_bones.new(name); bone.head=a; bone.tail=b
+        if name=="spine": bone.parent=arm_data.edit_bones["root"]
+        if name=="head": bone.parent=arm_data.edit_bones["spine"]
+    bpy.ops.object.mode_set(mode="OBJECT"); arm.select_set(False)
+    for obj,bone in made:
+        world=obj.matrix_world.copy(); obj.parent=arm; obj.parent_type="BONE"; obj.parent_bone=bone
+        obj.matrix_world=world
+    arm["character_id"]=spec.get("id","generated")
+    arm["rig_profile"]="OXYGEN_basic_rigid_v1"
+    arm["face_expression"]="neutral"
+    arm["controls"]="Use custom properties on rig; head/spine bones are poseable"
+    arm["viseme_ready"]=True
+    return {"collection":collection,"rig":arm,"parts":[x[0] for x in made]}
