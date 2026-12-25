@@ -64,19 +64,18 @@ def animate_face(scene, rig, parts, performance):
     mouth=next((o for o in bpy.data.objects if o.name.startswith("Mouth |")),None)
     brows=[o for o in bpy.data.objects if o.name.startswith("Expressive Brow")]
     eyes=[o for o in parts if o.name.startswith("Eye")]
-    # Preserve authored eye dimensions; expression factors are relative, not absolute.
-    eye_base_scales={eye.name:eye.scale.copy() for eye in eyes}
+    # Eye whites are deliberately not scaled by facial expression cues.
+    # Blender's parent-space scale can differ between duplicated primitives;
+    # changing their scale here caused a single eye to stretch unpredictably.
+    # Keep authored geometry fixed until a dedicated eyelid/shape-key system exists.
     for cue in cues:
         f=max(1,int(cue.get("frame",1))); exp=cue.get("expression","neutral"); vis=cue.get("viseme","rest")
         scene.frame_set(f)
         for i,b in enumerate(brows):
             b.rotation_euler.y=(.22 if i==0 else -.22) if exp in ("surprised","curious") else (0.30 if exp=="angry" else (-.18 if i==0 else .18))
             b.keyframe_insert("rotation_euler",frame=f)
-        for eye in eyes:
-            factor={"surprised":1.35,"blink":.08,"happy":.9}.get(exp,1.0)
-            base=eye_base_scales[eye.name]
-            eye.scale=(base.x,base.y,base.z*factor)
-            eye.keyframe_insert("scale",frame=f)
+        # Eye whites remain dimensionally stable; blinking is not faked by
+        # scaling the eyeball. Add eyelid meshes/shape keys in the face module.
         if mouth:
             # Readable mouth-shape library: rest, open vowels, rounded O, wide E, closed M/B/P.
             shape={"rest":(1,.45,0),"A":(1.25,1.9,0),"E":(1.5,.75,0),"O":(.72,1.45,0),
