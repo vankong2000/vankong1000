@@ -1,15 +1,80 @@
 {
- "schema_version":1,
- "identity":{"body_palette":"cyan","keep_oxygen_hair_and_wardrobe_identity":true,"do_not_clone_reference_characters":true},
- "reference_visual_language":{
-  "construction":"stylized_3d_rounded_forms_with_bold_graphic_contours",
-  "silhouette":["large_smooth_oval_head","compact_torso","short_to_medium_limbs","oversized_readable_hands_and_feet"],
-  "face":["dark_expressive_brows","large_simple_eyes","minimal_mouth","readable_head_tilt_and_eyelids"],
-  "hands":["distinct_palm","five_separated_fingers","opposable_thumb","wrist_and_finger_articulation"],
-  "wardrobe":["hoodies","jackets","shirts","trousers","uniforms","sports_kits","coats","visible_cuffs_seams_pockets_and_role_details"],
-  "animation":["walk","run","sit","gesture","sports_action","prop_interaction"],
-  "rendering":["smooth_surfaces","soft_key_fill_rim","contact_shadows","clear_material_separation","dark_contour_accents"]
- },
- "environment_catalog":["school","classroom","gym","home","bedroom","supermarket","street","village_square","park","sports_field","cafe","restaurant","public_transport","pharmacy","studio","event_space"],
- "acceptance_gates":{"character_presets":70,"rendered_turnarounds_required":true,"hand_closeup_required":true,"evaluated_mesh_deformation_required":true,"visual_review_required":true}
+  "schema_version": 1,
+  "identity": {
+    "body_palette": "cyan",
+    "keep_oxygen_hair_and_wardrobe_identity": true,
+    "do_not_clone_reference_characters": true
+  },
+  "reference_visual_language": {
+    "construction": "stylized_3d_rounded_forms_with_bold_graphic_contours",
+    "silhouette": [
+      "large_smooth_oval_head",
+      "compact_torso",
+      "short_to_medium_limbs",
+      "oversized_readable_hands_and_feet"
+    ],
+    "face": [
+      "dark_expressive_brows",
+      "large_simple_eyes",
+      "minimal_mouth",
+      "readable_head_tilt_and_eyelids"
+    ],
+    "hands": [
+      "distinct_palm",
+      "five_separated_fingers",
+      "opposable_thumb",
+      "wrist_and_finger_articulation"
+    ],
+    "wardrobe": [
+      "hoodies",
+      "jackets",
+      "shirts",
+      "trousers",
+      "uniforms",
+      "sports_kits",
+      "coats",
+      "visible_cuffs_seams_pockets_and_role_details"
+    ],
+    "animation": [
+      "walk",
+      "run",
+      "sit",
+      "gesture",
+      "sports_action",
+      "prop_interaction"
+    ],
+    "rendering": [
+      "smooth_surfaces",
+      "soft_key_fill_rim",
+      "contact_shadows",
+      "clear_material_separation",
+      "dark_contour_accents"
+    ]
+  },
+  "environment_catalog": [
+    "school",
+    "classroom",
+    "gym",
+    "home",
+    "bedroom",
+    "supermarket",
+    "street",
+    "village_square",
+    "park",
+    "sports_field",
+    "cafe",
+    "restaurant",
+    "public_transport",
+    "pharmacy",
+    "studio",
+    "event_space"
+  ],
+  "acceptance_gates": {
+    "character_presets": 70,
+    "rendered_turnarounds_required": true,
+    "hand_closeup_required": true,
+    "evaluated_mesh_deformation_required": true,
+    "visual_review_required": true
+  },
+  "reference_target": "فيديو مرجعي21 — approved OXYGEN visual target; preserve the cyan project identity and do not clone reference characters."
 }
