@@ -31,3 +31,13 @@ def test_unknown_track_kind_rejected():
     data=sample()
     data["clips"][0]["kind"]="nonsense"
     assert not validate_timeline(data)["ok"]
+
+
+def test_srt_subtitle_track_is_composited_on_top_of_video():
+    data=sample()
+    data["clips"].append({"id":"captions","kind":"subtitle","source":"captions/episode.srt","start":0.5,"duration":3.0,"layer":9})
+    command=build_ffmpeg_plan(data)["command"]
+    graph=command[command.index("-filter_complex")+1]
+    assert "subtitles=filename=" in graph
+    assert "between(t,0.500,3.500)" in graph
+    assert "[vfinal]" in graph
