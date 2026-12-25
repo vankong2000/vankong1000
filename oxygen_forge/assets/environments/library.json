@@ -1,7 +1,33 @@
 {
- "schema_version":1,
- "environments":["studio","sunset_city","science_lab","desert","forest","space"],
- "lighting_rigs":["cinematic","softbox","dramatic"],
- "camera_moves":["push_in","orbit","static","reveal"],
- "description":"Procedural environment and lighting presets used by Blender environment_library.py"
+  "schema_version": 2,
+  "environments": [
+    "studio",
+    "school",
+    "classroom",
+    "gym",
+    "home",
+    "bedroom",
+    "supermarket",
+    "street",
+    "village_square",
+    "park",
+    "sports_field",
+    "cafe",
+    "restaurant",
+    "public_transport",
+    "pharmacy",
+    "event_space"
+  ],
+  "lighting_rigs": [
+    "cinematic",
+    "softbox",
+    "dramatic"
+  ],
+  "camera_moves": [
+    "push_in",
+    "orbit",
+    "static",
+    "reveal"
+  ],
+  "description": "Procedural story-specific sets with furniture, retail shelves, buildings, trees, transit and stage dressing."
 }
