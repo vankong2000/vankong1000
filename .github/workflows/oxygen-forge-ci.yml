@@ -50,8 +50,17 @@ jobs:
           from pathlib import Path
           p = Path('/tmp/oxygen-forge-ci/CI-Smoke/project.json')
           data = json.loads(p.read_text())
-          data.update({'resolution': [640, 360], 'frame_end': 60, 'fps': 60, 'render_samples': 8})
+          data.update({'resolution': [640, 360], 'frame_end': 24, 'fps': 60, 'render_samples': 4})
           p.write_text(json.dumps(data, indent=2))
+          perf = Path('/tmp/oxygen-forge-ci/CI-Smoke/performance.json')
+          performance = json.loads(perf.read_text())
+          performance['cues'] = [
+              {'frame': 1, 'expression': 'confident', 'viseme': 'rest'},
+              {'frame': 6, 'expression': 'curious', 'viseme': 'E'},
+              {'frame': 12, 'expression': 'surprised', 'viseme': 'A'},
+              {'frame': 18, 'expression': 'happy', 'viseme': 'O'},
+              {'frame': 24, 'expression': 'confident', 'viseme': 'rest'}]
+          perf.write_text(json.dumps(performance, indent=2))
           PY
           python -m oxygen_forge.cli render /tmp/oxygen-forge-ci/CI-Smoke
           test -s /tmp/oxygen-forge-ci/CI-Smoke/renders/CI-Smoke.mp4
