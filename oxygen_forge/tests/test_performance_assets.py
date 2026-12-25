@@ -31,3 +31,14 @@ def test_invalid_character_style_is_rejected(tmp_path):
     result=validate_project(root)
     assert not result["ok"]
     assert "unsupported hero hair style" in result["errors"]
+
+def test_rhubarb_audio_cues_convert_to_viseme_frames(tmp_path):
+    from oxygen_forge.audio.lipsync import import_rhubarb_cues
+    source=tmp_path/"rhubarb.json"
+    source.write_text(json.dumps({"mouthCues":[
+        {"start":0.0,"end":0.25,"value":"D"},
+        {"start":0.25,"end":0.5,"value":"X"}
+    ]}))
+    cues=import_rhubarb_cues(source,fps=60)
+    assert cues[0] == {"frame":1,"expression":"neutral","viseme":"A"}
+    assert any(cue["viseme"]=="rest" for cue in cues)
