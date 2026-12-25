@@ -1,5 +1,5 @@
 from pathlib import Path
-import json,re
+import json,re,shutil
 
 def create_project(name,out):
  safe=re.sub(r'[^A-Za-z0-9_-]+','_',name).strip('_') or 'Untitled'
@@ -13,6 +13,11 @@ def create_project(name,out):
        'colors':{'skin':'#20B9D8','hair':'#087DAA','clothes':'#17191F'}}
  (root/'assets/characters'/'hero.json').write_text(json.dumps(hero,indent=2))
  data['assets']['characters'].append('assets/characters/hero.json')
+ package_root=Path(__file__).resolve().parents[1]
+ for source,destination in [
+  (package_root/'assets/characters'/'library.json',root/'assets/characters'/'library.json'),
+  (package_root/'assets/environments'/'library.json',root/'assets/environments'/'library.json')]:
+  if source.exists(): shutil.copy2(source,destination)
  performance={'body_style':'explainer','camera_move':'push_in','environment':'studio','lighting':'cinematic',
               'cues':[{'frame':1,'expression':'confident','viseme':'rest'},
                       {'frame':90,'expression':'curious','viseme':'E'},
