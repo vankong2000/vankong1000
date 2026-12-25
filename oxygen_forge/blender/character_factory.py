@@ -41,6 +41,22 @@ def build_character(spec, collection=None):
             return tuple(int(value[i:i+2],16)/255 for i in (1,3,5))
         return fallback
     skin=_mat("OF Skin "+spec.get("id","default"),rgb(colors.get("skin"),(.02,.65,.82)))
+    # The canonical OXYGEN hero uses a soft cyan vertical skin gradient, not a flat blue.
+    if spec.get("id") == "oxygen_hero":
+        skin.use_nodes=True
+        nodes=skin.node_tree.nodes; links=skin.node_tree.links
+        bsdf=nodes.get("Principled BSDF")
+        tex=nodes.new("ShaderNodeTexCoord")
+        separate=nodes.new("ShaderNodeSeparateXYZ")
+        ramp=nodes.new("ShaderNodeValToRGB")
+        ramp.color_ramp.elements[0].position=0.0
+        ramp.color_ramp.elements[0].color=(.025,.48,.62,1)
+        ramp.color_ramp.elements[1].position=1.0
+        ramp.color_ramp.elements[1].color=(.34,.88,1.0,1)
+        links.new(tex.outputs["Generated"],separate.inputs["Vector"])
+        links.new(separate.outputs["Z"],ramp.inputs["Fac"])
+        links.new(ramp.outputs["Color"],bsdf.inputs["Base Color"])
+        bsdf.inputs["Roughness"].default_value=.62
     hairmat=_mat("OF Hair "+spec.get("id","default"),rgb(colors.get("hair"),(.02,.42,.68)))
     cloth=_mat("OF Outfit "+spec.get("id","default"),rgb(colors.get("clothes"),(.025,.03,.05)))
     white=_mat("OF Eye White",(.96,.98,1)); black=_mat("OF Pupil",(.012,.018,.025))
@@ -55,11 +71,18 @@ def build_character(spec, collection=None):
         x=side*.205*hs
         add(_sphere("Eye", (x,-.477*hs,1.79*unit),(.105*hs,.055,.145*hs),white,collection),"head")
         add(_sphere("Pupil",(x,-.526*hs,1.79*unit),(.047*hs,.026,.082*hs),black,collection),"head")
-        brow=_sphere("Expressive Brow",(x,-.49*hs,1.99*unit),(.13*hs,.035,.035*hs),hairmat,collection)
-        brow.rotation_euler.y=side*-.12; add(brow,"head")
+        brow=_sphere("Expressive Brow",(x,-.49*hs,1.99*unit+(0.025*unit if side==1 and spec.get("id")=="oxygen_hero" else 0)),(.13*hs,.035,.035*hs),hairmat,collection)
+        brow.rotation_euler.y=side*(-.22 if spec.get("id")=="oxygen_hero" else -.12); add(brow,"head")
     # Nose and smile are distinct editable objects.
     add(_sphere("Nose",(0,-.525*hs,1.68*unit),(.055,.06,.075),skin,collection),"head")
-    mouth=add(_sphere("Mouth | neutral",(0,-.505*hs,1.52*unit),(.13*hs,.025,.035*hs),black,collection),"head")
+    # A curved smile gives the hero the confident, slightly mischievous expression.
+    mouth_curve=bpy.data.curves.new("Mouth | confident smile","CURVE")
+    mouth_curve.dimensions="3D"; mouth_curve.bevel_depth=.012*hs; mouth_curve.bevel_resolution=3
+    spline=mouth_curve.splines.new("POLY"); spline.points.add(6)
+    smile=[(-.15,1.535),(-.105,1.505),(-.055,1.49),(0,1.485),(.055,1.49),(.105,1.505),(.15,1.535)]
+    for point,(x,z) in zip(spline.points,smile): point.co=(x*hs,-.54*hs,z*unit,1)
+    mouth=bpy.data.objects.new("Mouth | confident smile",mouth_curve); collection.objects.link(mouth)
+    mouth.data.materials.append(black); add(mouth,"head")
     # Hair silhouettes support deterministic variation from character presets.
     style=spec.get("hair","spiky")
     if style in ("spiky","swept"):
@@ -85,6 +108,15 @@ def build_character(spec, collection=None):
     for side in (-1,1):
         sleeve=_sphere("Sleeve",(side*.52*bs,0,1.02*unit),(.19*bs,.2,.48*unit),cloth,collection)
         sleeve.rotation_euler.y=side*-.28; add(sleeve,"spine")
+    if spec.get("id")=="oxygen_hero":
+        # Small hoodie drawstrings make the dark outfit read clearly on camera.
+        for side in (-1,1):
+            cord_curve=bpy.data.curves.new("Hoodie drawstring","CURVE")
+            cord_curve.dimensions="3D"; cord_curve.bevel_depth=.009; cord_curve.bevel_resolution=2
+            cord=cord_curve.splines.new("POLY"); cord.points.add(2)
+            for point,co in zip(cord.points,[(side*.055,-.326,.99*unit,1),(side*.06,-.335,.83*unit,1),(side*.07,-.33,.78*unit,1)]): point.co=co
+            cord_obj=bpy.data.objects.new("Hoodie drawstring",cord_curve); collection.objects.link(cord_obj)
+            cord_obj.data.materials.append(white); add(cord_obj,"spine")
     # Minimal humanoid armature: bones are useful rig anchors; rigid bone parenting
     # keeps generated parts controllable without claiming skin-weight deformation.
     arm_data=bpy.data.armatures.new("OF Rig "+spec.get("id","character"))
