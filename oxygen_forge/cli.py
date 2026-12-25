@@ -3,10 +3,12 @@ from pathlib import Path
 from .core.project import create_project,validate_project
 from .core.doctor import doctor
 from .characters.generator import generate_character
+from .characters.library import list_characters
 
 def main(argv=None):
  p=argparse.ArgumentParser(prog='oxygen-forge'); s=p.add_subparsers(dest='cmd',required=True)
  s.add_parser('doctor')
+ s.add_parser('characters',help='List the 70 built-in character presets')
  n=s.add_parser('new-project'); n.add_argument('--name',required=True); n.add_argument('--out',default='projects')
  v=s.add_parser('validate'); v.add_argument('project',type=Path)
  c=s.add_parser('character'); c.add_argument('--seed',type=int,required=True); c.add_argument('--name',default='Hero'); c.add_argument('--out',type=Path,default=Path('character.json'))
@@ -14,6 +16,7 @@ def main(argv=None):
  q=s.add_parser('pipeline'); q.add_argument('project',type=Path)
  a=p.parse_args(argv)
  if a.cmd=='doctor': result=doctor()
+ elif a.cmd=='characters': result={'characters':list_characters(),'count':len(list_characters())}
  elif a.cmd=='new-project': result={'created':str(create_project(a.name,Path(a.out)))}
  elif a.cmd=='validate': result=validate_project(a.project)
  elif a.cmd=='character':
