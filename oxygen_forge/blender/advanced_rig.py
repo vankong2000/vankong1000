@@ -35,19 +35,73 @@ def build_advanced_rig(rig):
             _bone(rig,"finger"+str(finger+1)+"."+side,(x,-.055,.82),(x,-.055,.64),"hand."+side)
         _bone(rig,"thumb."+side,(sign*1.17,-.065,.84),(sign*1.28,-.065,.73),"hand."+side)
     bpy.ops.object.mode_set(mode="OBJECT")
+    # Animator-facing IK/FK controls. FK remains available on the deform bones;
+    # the rig-level ik_fk slider blends the IK constraints without deleting them.
+    rig["ik_fk"] = 1.0
+    try: rig.id_properties_ui("ik_fk").update(min=0.0, max=1.0, description="0 = FK, 1 = IK")
+    except (AttributeError, TypeError): pass
+
+    def control(name, location, display="SPHERE", size=0.09):
+        obj=bpy.data.objects.get(name)
+        if obj is None:
+            obj=bpy.data.objects.new(name,None)
+            bpy.context.scene.collection.objects.link(obj)
+        obj.empty_display_type=display
+        obj.empty_display_size=size
+        obj.location=location
+        obj.show_in_front=True
+        obj.hide_render=True
+        return obj
+
+    def blend_ik(constraint):
+        fc=constraint.driver_add("influence")
+        driver=fc.driver
+        driver.type="SCRIPTED"
+        var=driver.variables.new(); var.name="ik"; var.type="SINGLE_PROP"
+        target=var.targets[0]; target.id=rig; target.data_path='["ik_fk"]'
+        driver.expression="min(1.0,max(0.0,ik))"
+
     for side in ("L","R"):
-        for limb in ("forearm","shin"):
+        sign=1 if side=="L" else -1
+        for limb, chain in (("forearm",2),("shin",2)):
             pb=rig.pose.bones.get(limb+"."+side)
             if pb:
-                ik=pb.constraints.new("IK"); ik.name="OXYGEN IK "+limb+"."+side
-                ik.chain_count=2
-                target=bpy.data.objects.new("CTRL | "+limb+"."+side,None)
-                bpy.context.scene.collection.objects.link(target)
-                target.empty_display_type="SPHERE"; target.empty_display_size=.09
-                target.location=rig.matrix_world @ rig.data.bones[limb+"."+side].tail_local
-                ik.target=target
-    rig["rig_profile"]="OXYGEN_HUMANOID_IK_v2"
-    rig["controls"]="Move CTRL empties for IK; pose bones for FK; custom face properties for expressions"
+                ik=next((c for c in pb.constraints if c.type=="IK" and c.name.startswith("OXYGEN IK")),None)
+                if ik is None:
+                    ik=pb.constraints.new("IK"); ik.name="OXYGEN IK "+limb+"."+side
+                ik.chain_count=chain
+                ik.use_stretch=False
+                ik.iterations=64
+                target_name="CTRL | "+limb+"."+side
+                target_obj=control(target_name, (sign*(.91 if limb=="forearm" else .23),
+                                                  -.02 if limb=="shin" else 0,
+                                                  .90 if limb=="forearm" else .08),
+                                   "CIRCLE",.12)
+                ik.target=target_obj
+                pole_name="CTRL | "+limb+" pole."+side
+                pole_loc=(sign*(.78 if limb=="forearm" else .72),-.65,
+                          1.10 if limb=="forearm" else .34)
+                pole=control(pole_name,pole_loc,"CONE",.10)
+                ik.pole_target=pole
+                ik.pole_angle=0.0
+                blend_ik(ik)
+
+        # Independent wrist and ankle orientation controls.
+        for bone_name, control_name, loc in (
+            ("hand."+side,"CTRL | wrist."+side,(sign*1.02,-.04,.88)),
+            ("foot."+side,"CTRL | ankle."+side,(sign*.23,-.20,.06))):
+            pb=rig.pose.bones.get(bone_name)
+            if not pb: continue
+            ctrl=control(control_name,loc,"CUBE",.075)
+            con=next((c for c in pb.constraints if c.type=="COPY_ROTATION" and c.name.startswith("OXYGEN")),None)
+            if con is None:
+                con=pb.constraints.new("COPY_ROTATION"); con.name="OXYGEN "+bone_name+" orientation"
+            con.target=ctrl
+            con.owner_space="WORLD"; con.target_space="WORLD"
+            con.mix_mode="REPLACE"
+
+    rig["rig_profile"]="OXYGEN_HUMANOID_IK_FK_v3"
+    rig["controls"]="IK: move limb CTRL and pole CTRL empties; FK: pose deform bones; ik_fk 0..1 blends; wrist/ankle controls rotate hands and feet; finger bones are independently poseable"
     rig["ik_enabled"]=True
     return rig
 
