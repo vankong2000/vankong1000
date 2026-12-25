@@ -162,14 +162,17 @@ def build_character(spec, collection=None):
             stripe=_sphere("Sports stripe",(side*.40,-.31,.90*unit),(.045,.025,.48*unit),white,collection)
             add(stripe,"spine")
     if spec.get("id")=="oxygen_hero" or outfit=="hoodie":
-        # Small hoodie drawstrings make the dark outfit read clearly on camera.
+        # Use short mesh drawstrings rather than bevelled curves. Curves can
+        # inherit unexpected spline-space transforms in Blender and create
+        # oversized strands across the hero's face.
         for side in (-1,1):
-            cord_curve=bpy.data.curves.new("Hoodie drawstring","CURVE")
-            cord_curve.dimensions="3D"; cord_curve.bevel_depth=.009; cord_curve.bevel_resolution=2
-            cord=cord_curve.splines.new("POLY"); cord.points.add(2)
-            for point,co in zip(cord.points,[(side*.055,-.326,.99*unit,1),(side*.06,-.335,.83*unit,1),(side*.07,-.33,.78*unit,1)]): point.co=co
-            cord_obj=bpy.data.objects.new("Hoodie drawstring",cord_curve); collection.objects.link(cord_obj)
-            cord_obj.data.materials.append(white); add(cord_obj,"spine")
+            bpy.ops.mesh.primitive_cylinder_add(vertices=12, radius=.009, depth=.17,
+                                                location=(side*.065,-.338,.91*unit))
+            cord_obj=bpy.context.object; cord_obj.name="Hoodie drawstring"
+            cord_obj.data.materials.append(white)
+            for poly in cord_obj.data.polygons: poly.use_smooth=True
+            for c in list(cord_obj.users_collection): c.objects.unlink(cord_obj)
+            collection.objects.link(cord_obj)
     # Build a humanoid armature; mesh segments receive vertex groups and armature modifiers.
     arm_data=bpy.data.armatures.new("OF Rig "+spec.get("id","character"))
     arm=bpy.data.objects.new("RIG | "+spec.get("name","Character"),arm_data); collection.objects.link(arm)
