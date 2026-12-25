@@ -31,7 +31,7 @@ def import_threejs_scene(source, output, *, fps=60, resolution=(1920,1080), fram
         pos=item.get("position",[0,0,0])
         if not isinstance(pos,list) or len(pos)!=3: raise ValueError(f"characters[{i}].position must have 3 values")
         cast.append({"character_id":item.get("character_id","oxygen_hero" if i==0 else "oxygen_milo_02"),
-                     "location":[float(v) for v in pos],
+                     "location":[float(pos[0]),float(pos[2]),float(-pos[1])],
                      "rotation_z":float(item.get("rotationZ",0)),
                      "overrides":overrides,
                      "performance":{"motion":item.get("motion","idle")}})
