@@ -1,5 +1,5 @@
 """Build and structurally validate every procedural character preset in Blender."""
-import json, sys
+import argparse, json, sys
 from pathlib import Path
 import bpy
 
@@ -12,7 +12,14 @@ from advanced_rig import build_advanced_rig
 
 library_path = ROOT / "assets" / "characters" / "library.json"
 library = json.loads(library_path.read_text())
+parser = argparse.ArgumentParser()
+parser.add_argument("--character-id", help="Validate only this character while developing the hero.")
+args = parser.parse_args()
 characters = library.get("characters", [])
+if args.character_id:
+    characters = [spec for spec in characters if spec.get("id") == args.character_id]
+    if not characters:
+        raise SystemExit(f"OXYGEN_CHARACTER_NOT_FOUND: {args.character_id}")
 if not characters:
     raise SystemExit("OXYGEN_CHARACTER_LIBRARY_EMPTY")
 
@@ -48,4 +55,4 @@ for spec in characters:
 
 out = Path("character_library_qc.json")
 out.write_text(json.dumps({"count": len(results), "characters": results}, indent=2))
-print("OXYGEN_CHARACTER_LIBRARY_QC_OK", len(results))
+print("OXYGEN_CHARACTER_QC_OK", len(results), [item["id"] for item in results])
