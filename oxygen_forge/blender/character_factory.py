@@ -85,44 +85,45 @@ def build_character(spec, collection=None):
     mouth.data.materials.append(black); add(mouth,"head")
     # Hair silhouettes support deterministic variation from character presets.
     style=spec.get("hair","spiky")
-    if style in ("spiky","swept"):
-        # Low-profile hair base with a readable, tapered silhouette.
-        add(_sphere("Hair cap",(0,.015,2.10*unit),(.52*hs,.47*hs,.16*hs),hairmat,collection),"head")
-        # Five distinct tapered locks replace the old bead-like tufts.
-        # Their slight angle variation keeps the hero recognizable while
-        # allowing other presets to select the swept variant.
-        for i in range(5):
-            x=(i-2)*.19*hs
-            lean=(i-2)*.10 if style=="swept" else (i-2)*.035
-            z=2.25*unit + (0.015 if i%2 else 0.0)*hs
-            spike=_cone("Hair spike",(x,.005,z),.125*hs,.34*hs,hairmat,collection,
-                        rotation=(0,lean,0))
-            spike.scale.y=1.15
-            add(spike,"head")
-    elif style=="curly":
-        for i in range(13):
-            a=2*math.pi*i/13
-            add(_sphere("Curl",(.4*hs*math.cos(a),.28*hs*math.sin(a),2.13*unit),
-                        (.19*hs,.18*hs,.18*hs),hairmat,collection),"head")
-    else:
-        add(_sphere("Hair cap",(0,0,2.12*unit),(.56*hs,.51*hs,.25*hs),hairmat,collection),"head")
-        if style in ("long","wavy","braided"):
-            for side in (-1,1):
-                shape=(.15*hs,.19,.48*unit) if style=="long" else (.18*hs,.20,.40*unit)
-                add(_sphere("Long hair",(side*.48*hs,.05,1.75*unit),shape,hairmat,collection),"head")
-        elif style=="bun":
-            add(_sphere("Hair bun",(0,.02,2.40*unit),(.22*hs,.22*hs,.22*hs),hairmat,collection),"head")
-        elif style=="short":
-            add(_sphere("Short hair fringe",(0,-.30*hs,2.03*unit),(.42*hs,.20*hs,.15*hs),hairmat,collection),"head")
-        elif style=="headphones":
-            for side in (-1,1):
-                add(_sphere("Headphone cup",(side*.57*hs,-.01,1.82*unit),(.12,.14,.18),cloth,collection),"head")
-            # The headband is a curved arc above the skull.
-            curve=bpy.data.curves.new("Headphone band","CURVE"); curve.dimensions="3D"; curve.bevel_depth=.035
-            spl=curve.splines.new("POLY"); spl.points.add(8)
-            for j,pt in enumerate(spl.points):
-                angle=math.pi*j/8; pt.co=(.57*hs*math.cos(angle),.01,2.20*unit+.20*math.sin(angle),1)
-            obj=bpy.data.objects.new("Headphone band",curve); collection.objects.link(obj); obj.data.materials.append(cloth); add(obj,"head")
+    if style != "none":
+        if style in ("spiky","swept"):
+            # Low-profile hair base with a readable, tapered silhouette.
+            add(_sphere("Hair cap",(0,.015,2.10*unit),(.52*hs,.47*hs,.16*hs),hairmat,collection),"head")
+            # Five distinct tapered locks replace the old bead-like tufts.
+            # Their slight angle variation keeps the hero recognizable while
+            # allowing other presets to select the swept variant.
+            for i in range(5):
+                x=(i-2)*.19*hs
+                lean=(i-2)*.10 if style=="swept" else (i-2)*.035
+                z=2.25*unit + (0.015 if i%2 else 0.0)*hs
+                spike=_cone("Hair spike",(x,.005,z),.125*hs,.34*hs,hairmat,collection,
+                            rotation=(0,lean,0))
+                spike.scale.y=1.15
+                add(spike,"head")
+        elif style=="curly":
+            for i in range(13):
+                a=2*math.pi*i/13
+                add(_sphere("Curl",(.4*hs*math.cos(a),.28*hs*math.sin(a),2.13*unit),
+                            (.19*hs,.18*hs,.18*hs),hairmat,collection),"head")
+        else:
+            add(_sphere("Hair cap",(0,0,2.12*unit),(.56*hs,.51*hs,.25*hs),hairmat,collection),"head")
+            if style in ("long","wavy","braided"):
+                for side in (-1,1):
+                    shape=(.15*hs,.19,.48*unit) if style=="long" else (.18*hs,.20,.40*unit)
+                    add(_sphere("Long hair",(side*.48*hs,.05,1.75*unit),shape,hairmat,collection),"head")
+            elif style=="bun":
+                add(_sphere("Hair bun",(0,.02,2.40*unit),(.22*hs,.22*hs,.22*hs),hairmat,collection),"head")
+            elif style=="short":
+                add(_sphere("Short hair fringe",(0,-.30*hs,2.03*unit),(.42*hs,.20*hs,.15*hs),hairmat,collection),"head")
+            elif style=="headphones":
+                for side in (-1,1):
+                    add(_sphere("Headphone cup",(side*.57*hs,-.01,1.82*unit),(.12,.14,.18),cloth,collection),"head")
+                # The headband is a curved arc above the skull.
+                curve=bpy.data.curves.new("Headphone band","CURVE"); curve.dimensions="3D"; curve.bevel_depth=.035
+                spl=curve.splines.new("POLY"); spl.points.add(8)
+                for j,pt in enumerate(spl.points):
+                    angle=math.pi*j/8; pt.co=(.57*hs*math.cos(angle),.01,2.20*unit+.20*math.sin(angle),1)
+                obj=bpy.data.objects.new("Headphone band",curve); collection.objects.link(obj); obj.data.materials.append(cloth); add(obj,"head")
     # Hoodie hood and sleeves create a readable silhouette.
     if spec.get("outfit","hoodie")=="hoodie":
         add(_sphere("Hood",(0,.22,.98*unit),(.37,.22,.42*unit),cloth,collection),"spine")
