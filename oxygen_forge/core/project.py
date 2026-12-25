@@ -41,8 +41,8 @@ def validate_project(root):
  if hero.exists():
   try:
    spec=json.loads(hero.read_text())
-   if spec.get('hair') not in ('spiky','swept','curly','long','cap'): errors.append('unsupported hero hair style')
-   if spec.get('outfit') not in ('hoodie','jacket','shirt','uniform'): errors.append('unsupported hero outfit')
+   if spec.get('hair') not in ('spiky','swept','curly','long','cap','bun','short','headphones','wavy','braided'): errors.append('unsupported hero hair style')
+   if spec.get('outfit') not in ('hoodie','jacket','shirt','uniform','coat','sports_kit'): errors.append('unsupported hero outfit')
   except Exception as exc: errors.append('invalid hero.json: '+str(exc))
  return {'ok':not errors,'errors':errors,'project':data.get('name'),'fps':data.get('fps'),
          'resolution':resolution,'frame_end':data.get('frame_end')}
