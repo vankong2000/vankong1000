@@ -1,9 +1,4 @@
-"""Run the repository's original Canvas renderer through the unified OXYGEN CLI.
-
-The 2D source remains authoritative (index.html, details.js, timing.js, rain.js,
-draw.js and settings.js). This adapter deliberately orchestrates it rather than
-reimplementing or forking its drawing logic.
-"""
+"""Validated adapter for the original OXYGEN Canvas 2D renderer."""
 from __future__ import annotations
 
 import json
@@ -16,6 +11,7 @@ from typing import Any
 REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
 RENDER_SCRIPT = REPOSITORY_ROOT / "scripts" / "render.py"
 SCENES = ("speed", "rank", "bottle", "grip", "rain", "verdict", "all")
+OUTPUT_FPS = 60
 
 
 def render_2d(
@@ -26,18 +22,18 @@ def render_2d(
     version: int = 3,
     edit: dict[str, Any] | None = None,
     frames: int | None = None,
+    fps: int = OUTPUT_FPS,
     python: str | None = None,
 ) -> dict[str, Any]:
-    """Render one original 2D scene or all six to H.264 MP4.
-
-    Requires the same Playwright/Chromium and FFmpeg dependencies as scripts/render.py.
-    """
+    """Render original hand-authored 2D cartoon scenes with motion-interpolated MP4 output."""
     if scene not in SCENES:
         raise ValueError(f"Unknown 2D scene {scene!r}; choose one of: {', '.join(SCENES)}")
     if width < 320 or width > 7680:
         raise ValueError("width must be between 320 and 7680")
     if version not in (1, 2, 3):
         raise ValueError("version must be 1, 2 or 3")
+    if fps not in (25, 30, 50, 60):
+        raise ValueError("fps must be 25, 30, 50 or 60")
     if frames is not None and frames < 1:
         raise ValueError("frames must be a positive integer")
     if not RENDER_SCRIPT.is_file():
@@ -50,7 +46,8 @@ def render_2d(
     command = [
         python or sys.executable, str(RENDER_SCRIPT), scene,
         "--width", str(width), "--out", str(output),
-        "--version", str(version), "--edit", json.dumps(edit or {}, ensure_ascii=False),
+        "--version", str(version), "--fps", str(fps),
+        "--edit", json.dumps(edit or {}, ensure_ascii=False),
     ]
     if frames is not None:
         command.extend(["--frames", str(frames)])
@@ -68,7 +65,7 @@ def render_2d(
     if missing:
         raise RuntimeError("2D renderer reported success but outputs are missing: " + ", ".join(missing))
     return {
-        "ok": True, "engine": "canvas-2d", "scene": scene,
-        "fps": 25, "width": width, "height": width * 9 // 16,
+        "ok": True, "engine": "canvas-2d-cartoon", "scene": scene,
+        "fps": fps, "width": width, "height": width * 9 // 16,
         "outputs": outputs, "stdout": completed.stdout.strip(),
     }
