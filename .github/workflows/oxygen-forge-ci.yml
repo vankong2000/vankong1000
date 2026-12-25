@@ -44,9 +44,20 @@ jobs:
           from pathlib import Path
           p = Path('/tmp/oxygen-forge-ci/CI-Smoke/project.json')
           data = json.loads(p.read_text())
-          data.update({'resolution': [320, 180], 'frame_end': 3, 'fps': 24})
+          data.update({'resolution': [640, 360], 'frame_end': 60, 'fps': 24})
           p.write_text(json.dumps(data, indent=2))
           PY
           python -m oxygen_forge.cli render /tmp/oxygen-forge-ci/CI-Smoke
           test -s /tmp/oxygen-forge-ci/CI-Smoke/renders/CI-Smoke.mp4
           test -s /tmp/oxygen-forge-ci/CI-Smoke/reports/render_report.json
+          cp /tmp/oxygen-forge-ci/CI-Smoke/renders/frame_0001.png /tmp/oxygen-forge-ci/CI-Smoke/renders/hero-preview.png
+      - name: Preserve rendered preview artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: oxygen-forge-render-preview
+          path: |
+            /tmp/oxygen-forge-ci/CI-Smoke/renders/CI-Smoke.mp4
+            /tmp/oxygen-forge-ci/CI-Smoke/renders/hero-preview.png
+            /tmp/oxygen-forge-ci/CI-Smoke/reports/render_report.json
+          if-no-files-found: error
+          retention-days: 14
