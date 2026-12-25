@@ -194,6 +194,12 @@ def build_character(spec, collection=None):
             if obj.data.vertices: group.add([v.index for v in obj.data.vertices],1.0,"REPLACE")
             modifier=obj.modifiers.new("OXYGEN Armature Deform","ARMATURE")
             modifier.object=arm; modifier.use_vertex_groups=True; modifier.use_bone_envelopes=False
+        elif obj.type=="CURVE":
+            # Curves (mouth and hoodie cords) are authored in scene coordinates.
+            # Bone-parenting them applies an extra bone-space offset and can stretch
+            # a drawstring into a long white strand across the face. Keep their
+            # authored world transform under the armature object instead.
+            obj.parent=arm; obj.parent_type="OBJECT"; obj.matrix_world=world
         else:
             obj.parent=arm; obj.parent_type="BONE"; obj.parent_bone=bone
             obj.matrix_world=world
