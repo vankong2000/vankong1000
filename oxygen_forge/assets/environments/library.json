@@ -1,0 +1,7 @@
+{
+ "schema_version":1,
+ "environments":["studio","sunset_city","science_lab","desert","forest","space"],
+ "lighting_rigs":["cinematic","softbox","dramatic"],
+ "camera_moves":["push_in","orbit","static","reveal"],
+ "description":"Procedural environment and lighting presets used by Blender environment_library.py"
+}
