@@ -42,12 +42,15 @@ def build_advanced_rig(rig):
     except (AttributeError, TypeError): pass
 
     def control(name, location, display="SPHERE", size=0.09):
+        if name.startswith("CTRL | "):
+            name="CTRL | "+rig.name+" | "+name[len("CTRL | "):]
         obj=bpy.data.objects.get(name)
         if obj is None:
             obj=bpy.data.objects.new(name,None)
             bpy.context.scene.collection.objects.link(obj)
         obj.empty_display_type=display
         obj.empty_display_size=size
+        obj.parent=rig
         obj.location=location
         obj.show_in_front=True
         obj.hide_render=True
@@ -115,8 +118,8 @@ def animate_face(scene, rig, parts, performance):
                        {"frame":max(2,scene.frame_end//2),"expression":"surprised","viseme":"A"},
                        {"frame":scene.frame_end,"expression":"confident","viseme":"rest"}]
     rig["expression_control"]="expression"; rig["viseme_control"]="viseme"
-    mouth=next((o for o in bpy.data.objects if o.name.startswith("Mouth |")),None)
-    brows=[o for o in bpy.data.objects if o.name.startswith("Expressive Brow")]
+    mouth=next((o for o in parts if o.name.startswith("Mouth |")),None)
+    brows=[o for o in parts if o.name.startswith("Expressive Brow")]
     eyes=[o for o in parts if o.name.startswith("Eye")]
     # Eye whites are deliberately not scaled by facial expression cues.
     # Blender's parent-space scale can differ between duplicated primitives;
