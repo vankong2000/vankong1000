@@ -17,10 +17,10 @@ def test_new_project_targets_full_hd_sixty_fps_and_performance(tmp_path):
 def test_character_and_environment_libraries_are_populated():
     chars=json.loads((ROOT/"assets/characters/library.json").read_text())
     envs=json.loads((ROOT/"assets/environments/library.json").read_text())
-    assert len(chars["characters"]) >= 5
-    assert {"spiky","swept","curly","long","cap"} <= set(chars["hair_styles"])
-    assert {"hoodie","jacket","shirt","uniform"} <= set(chars["outfits"])
-    assert {"studio","sunset_city","science_lab","desert","forest","space"} <= set(envs["environments"])
+    assert len(chars["characters"]) == 70
+    assert {"spiky","swept","curly","long","cap","bun","short","headphones","wavy","braided"} <= set(chars["hair_styles"])
+    assert {"hoodie","jacket","shirt","uniform","coat","sports_kit"} <= set(chars["outfits"])
+    assert {"studio","school","classroom","gym","home","bedroom","supermarket","street","village_square","park","sports_field","cafe","restaurant","public_transport","pharmacy","event_space"} <= set(envs["environments"])
     assert {"cinematic","softbox","dramatic"} <= set(envs["lighting_rigs"])
 
 def test_invalid_character_style_is_rejected(tmp_path):
