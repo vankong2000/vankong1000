@@ -5,6 +5,9 @@ on:
   pull_request:
     paths: ['oxygen_forge/**', 'pyproject.toml', '.github/workflows/oxygen-forge-ci.yml']
   workflow_dispatch:
+concurrency:
+  group: oxygen-forge-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   tests:
     runs-on: ubuntu-24.04
