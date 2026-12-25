@@ -18,19 +18,44 @@ jobs:
         with:
           python-version: '3.11'
       - name: Install Blender, FFmpeg and OXYGEN Forge
+        shell: bash
         run: |
+          set -euxo pipefail
           sudo apt-get update
           sudo apt-get install -y blender ffmpeg libegl1 libgl1
+          blender --version
+          ffmpeg -version | head -n 3
           python -m pip install --upgrade pip
           python -m pip install -e .
           python -m pip install -r oxygen_forge/requirements.txt
+          python -m oxygen_forge.cli --help
       - name: Prepare episode project
+        shell: bash
         run: |
+          set -euxo pipefail
           mkdir -p /tmp/oxygen-episode
           cp -a productions/episode-001-gravity /tmp/oxygen-episode/episode
           mkdir -p /tmp/oxygen-episode/episode/assets/characters /tmp/oxygen-episode/episode/assets/environments
           cp oxygen_forge/assets/characters/library.json /tmp/oxygen-episode/episode/assets/characters/library.json
           cp oxygen_forge/assets/environments/library.json /tmp/oxygen-episode/episode/assets/environments/library.json
+          cat > /tmp/oxygen-episode/episode/performance.json <<'JSON'
+          {
+            "environment": "street",
+            "lighting": "cinematic",
+            "camera_move": "push_in",
+            "camera_target": [0, 0, 1.2],
+            "body_style": "react",
+            "cues": [
+              {"frame": 1, "expression": "curious", "viseme": "rest"},
+              {"frame": 300, "expression": "surprised", "viseme": "A"},
+              {"frame": 600, "expression": "surprised", "viseme": "O"},
+              {"frame": 900, "expression": "worried", "viseme": "E"},
+              {"frame": 1260, "expression": "relieved", "viseme": "M"},
+              {"frame": 1620, "expression": "confident", "viseme": "rest"},
+              {"frame": 1800, "expression": "happy", "viseme": "rest"}
+            ]
+          }
+          JSON
           python - <<'PY'
           import json
           from pathlib import Path
@@ -39,21 +64,30 @@ jobs:
           d['name']='IF-OXYGEN-Episode-001-Gravity'
           p.write_text(json.dumps(d,indent=2))
           PY
+          python -m oxygen_forge.cli validate /tmp/oxygen-episode/episode | tee /tmp/oxygen-episode/validate.json
       - name: Render 30-second 1080p 60fps episode
+        shell: bash
         run: |
-          python -m oxygen_forge.cli validate /tmp/oxygen-episode/episode
-          python -m oxygen_forge.cli render /tmp/oxygen-episode/episode
-          test -s /tmp/oxygen-episode/episode/renders/IF-OXYGEN-Episode-001-Gravity.mp4
-          ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=width,height,r_frame_rate,nb_read_frames -show_entries format=duration -of json /tmp/oxygen-episode/episode/renders/IF-OXYGEN-Episode-001-Gravity.mp4 | tee /tmp/oxygen-episode/ffprobe.json
-      - name: Collect preview frames and QC reports
+          set -euxo pipefail
+          python -m oxygen_forge.cli render /tmp/oxygen-episode/episode 2>&1 | tee /tmp/oxygen-episode/render.log
+          echo "Files produced by renderer:"
+          find /tmp/oxygen-episode/episode -maxdepth 3 -type f -printf '%p %s bytes\\n' | sort
+          VIDEO="$(find /tmp/oxygen-episode/episode/renders -maxdepth 1 -type f -name '*.mp4' -print -quit)"
+          test -n "$VIDEO"
+          test -s "$VIDEO"
+          printf '%s\\n' "$VIDEO" > /tmp/oxygen-episode/video-path.txt
+          ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=width,height,r_frame_rate,nb_read_frames -show_entries format=duration -of json "$VIDEO" | tee /tmp/oxygen-episode/ffprobe.json
+      - name: Collect render logs, preview frames and QC reports
         if: always()
+        shell: bash
         run: |
           mkdir -p /tmp/oxygen-episode/delivery
           cp -a /tmp/oxygen-episode/episode/renders /tmp/oxygen-episode/delivery/ 2>/dev/null || true
           cp -a /tmp/oxygen-episode/episode/reports /tmp/oxygen-episode/delivery/ 2>/dev/null || true
+          cp /tmp/oxygen-episode/*.log /tmp/oxygen-episode/*.json /tmp/oxygen-episode/video-path.txt /tmp/oxygen-episode/delivery/ 2>/dev/null || true
           cp productions/episode-001-gravity/story.json /tmp/oxygen-episode/delivery/
           cp productions/episode-001-gravity/narration.srt /tmp/oxygen-episode/delivery/
-          cp /tmp/oxygen-episode/ffprobe.json /tmp/oxygen-episode/delivery/ 2>/dev/null || true
+          find /tmp/oxygen-episode/delivery -maxdepth 3 -type f -printf '%p %s bytes\\n' | sort
       - uses: actions/upload-artifact@v4
         if: always()
         with:
