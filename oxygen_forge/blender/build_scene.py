@@ -56,7 +56,18 @@ def build(project_file):
     scene.render.image_settings.file_format="PNG"; scene.render.image_settings.color_mode="RGBA"
     scene.render.filepath=str(root/"renders"/"frame_")
     scene.view_settings.view_transform="AgX"
-    motion_name=perf.get("motion")\n    if motion_name:\n        if motion_name not in SUPPORTED_MOTIONS:\n            raise ValueError("Unsupported OXYGEN motion: "+str(motion_name))\n        motion_result=build_motion(rig,scene.frame_start,scene.render.fps,motion_name,\n                                   cycles=int(perf.get("motion_cycles",2)),\n                                   intensity=float(perf.get("motion_intensity",1.0)))\n        scene.frame_end=max(scene.frame_end,motion_result["end"])\n        scene["oxygen_motion"]=motion_name\n    else:\n        motion_result=None\n        animate_body(rig,scene.frame_start,scene.frame_end,perf.get("body_style","explainer"))
+    motion_name=perf.get("motion")
+    if motion_name:
+        if motion_name not in SUPPORTED_MOTIONS:
+            raise ValueError("Unsupported OXYGEN motion: "+str(motion_name))
+        motion_result=build_motion(rig,scene.frame_start,scene.render.fps,motion_name,
+                                   cycles=int(perf.get("motion_cycles",2)),
+                                   intensity=float(perf.get("motion_intensity",1.0)))
+        scene.frame_end=max(scene.frame_end,motion_result["end"])
+        scene["oxygen_motion"]=motion_name
+    else:
+        motion_result=None
+        animate_body(rig,scene.frame_start,scene.frame_end,perf.get("body_style","explainer"))
     animate_camera(cam,(0,0,1.38),scene.frame_start,scene.frame_end,perf.get("camera_move","push_in"))
     # Prefer audio-aligned Rhubarb mouth cues when an alignment file exists.
     rhubarb=root/"audio"/"rhubarb.json"
