@@ -47,6 +47,8 @@ jobs:
           python -m playwright install --with-deps chromium
       - name: Validate the 70-character 2D library
         run: node scripts/test_2d_characters.js
+      - name: Render and inspect the 70-character visual contact sheet
+        run: python scripts/test_2d_character_visual.py
       - name: Render all original 2D cartoon scenes
         env:
           OUTPUT_WIDTH: ${{ github.event.inputs.width || '1920' }}
@@ -80,6 +82,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: oxygen-forge-2d-cartoon-scenes
-          path: /tmp/oxygen-2d/*.mp4
+          path: |
+            /tmp/oxygen-2d/*.mp4
+            /tmp/oxygen-2d-character-library.png
           if-no-files-found: error
           retention-days: 14
