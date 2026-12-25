@@ -11,6 +11,7 @@ dependencies = ["jsonschema>=4.20"]
 
 [project.optional-dependencies]
 asr = ["faster-whisper>=1.0"]
+twod = ["playwright>=1.45", "numpy>=1.26", "soundfile>=0.12"]
 
 [project.scripts]
 oxygen-forge = "oxygen_forge.cli:main"
