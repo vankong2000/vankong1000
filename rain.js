@@ -47,7 +47,7 @@ function cream(col,phase){
  if(phase<1){let y=phase*17;box(-40,-4,13,17+y,8,col);dot(-33.5,9+y,7,col);dot(-36,7+y,2,'white')}
 }
 function face(f,mode){
- let g=c.createRadialGradient(-24,-41,5,0,0,92);g.addColorStop(0,'#fff');g.addColorStop(.76,'#fffaff');g.addColorStop(1,'#dfd6f3');dot(0,0,88,g,ink,4)
+ let g=c.createRadialGradient(-24,-48,5,0,0,96);g.addColorStop(0,'#d9ffff');g.addColorStop(.54,'#80e8ef');g.addColorStop(.88,'#42c2d4');g.addColorStop(1,'#23899f');dot(0,0,88,g,ink,4);path('M-82 -38L-99 -91L-62 -73L-46 -127L-18 -79L12 -132L29 -81L70 -107L59 -62L92 -73L78 -35Q0 -68 -82 -38Z',grad(-45,-132,35,-40,'#a3f7ff','#39c8e3','#1685b9'),ink,4)
  let blink=[18,19,131,132,269,270].includes(f)
  for(let d of [-1,1]){
  let x=35*d,y=mode===2?-10:2
