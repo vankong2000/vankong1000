@@ -19,6 +19,7 @@ def main(argv=None):
  r=s.add_parser('render'); r.add_argument('project',type=Path); r.add_argument('--blender'); r.add_argument('--ffmpeg')
  r2=s.add_parser('render-2d',help='Render the original six-scene Canvas 2D engine'); r2.add_argument('scene',choices=['speed','rank','bottle','grip','rain','verdict','all']); r2.add_argument('--out',type=Path,default=Path('renders/2d')); r2.add_argument('--width',type=int,default=1920); r2.add_argument('--version',type=int,choices=[1,2,3],default=3); r2.add_argument('--edit',default='{}'); r2.add_argument('--frames',type=int)
  t=s.add_parser('timeline-validate',help='Validate and export a hybrid 2D/3D/audio edit timeline'); t.add_argument('timeline',type=Path); t.add_argument('--report',type=Path,default=Path('timeline-report.json'))
+ tr=s.add_parser('timeline-render',help='Render a hybrid 2D/3D/audio/SRT edit timeline with FFmpeg'); tr.add_argument('timeline',type=Path); tr.add_argument('--out',type=Path,default=Path('output.mp4')); tr.add_argument('--base-dir',type=Path,default=Path('.')); tr.add_argument('--ffmpeg')
  q=s.add_parser('pipeline'); q.add_argument('project',type=Path)
  a=p.parse_args(argv)
  if a.cmd=='doctor': result=doctor()
@@ -40,6 +41,9 @@ def main(argv=None):
  elif a.cmd=='timeline-validate':
   from .production.timeline import load_timeline,write_timeline_report
   result=write_timeline_report(load_timeline(a.timeline),a.report); result['report']=str(a.report)
+ elif a.cmd=='timeline-render':
+  from .production.timeline import load_timeline,render_timeline
+  result=render_timeline(load_timeline(a.timeline),a.out,a.base_dir,a.ffmpeg)
  else:
   from .production.pipeline import run
   result=run(a.project)
