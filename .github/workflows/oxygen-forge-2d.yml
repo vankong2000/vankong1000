@@ -45,6 +45,8 @@ jobs:
           python -m pip install -r requirements.txt
           python -m pip install -e .
           python -m playwright install --with-deps chromium
+      - name: Validate the 70-character 2D library
+        run: node scripts/test_2d_characters.js
       - name: Render all original 2D cartoon scenes
         env:
           OUTPUT_WIDTH: ${{ github.event.inputs.width || '1920' }}
