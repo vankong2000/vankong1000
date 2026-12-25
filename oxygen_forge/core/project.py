@@ -7,7 +7,7 @@ def create_project(name,out):
  for d in ('assets/characters','assets/environments','assets/props','scenes','audio','renders','reports'):
   (root/d).mkdir(parents=True,exist_ok=True)
  data={'schema_version':2,'name':safe,'fps':60,'resolution':[1920,1080],
-       'frame_end':600,'scenes':[],'assets':{'characters':[],'environments':[],'props':[]}}
+       'frame_end':10800,'scenes':[],'assets':{'characters':[],'environments':[],'props':[]}}
  hero={'id':'oxygen_hero','name':'OXYGEN Hero','style':'stylized_3d','hair':'spiky','outfit':'hoodie',
        'proportions':{'head':1.08,'body':1.0,'height':1.8},
        'colors':{'skin':'#20B9D8','hair':'#087DAA','clothes':'#17191F'}}
@@ -20,12 +20,12 @@ def create_project(name,out):
   if source.exists(): shutil.copy2(source,destination)
  performance={'body_style':'explainer','camera_move':'push_in','environment':'studio','lighting':'cinematic',
               'cues':[{'frame':1,'expression':'confident','viseme':'rest'},
-                      {'frame':90,'expression':'curious','viseme':'E'},
-                      {'frame':180,'expression':'surprised','viseme':'A'},
-                      {'frame':270,'expression':'happy','viseme':'O'},
-                      {'frame':360,'expression':'confident','viseme':'M'},
-                      {'frame':450,'expression':'curious','viseme':'L'},
-                      {'frame':600,'expression':'confident','viseme':'rest'}]}
+                      {'frame':1620,'expression':'curious','viseme':'E'},
+                      {'frame':3240,'expression':'surprised','viseme':'A'},
+                      {'frame':4860,'expression':'happy','viseme':'O'},
+                      {'frame':6480,'expression':'confident','viseme':'M'},
+                      {'frame':8100,'expression':'curious','viseme':'L'},
+                      {'frame':10800,'expression':'confident','viseme':'rest'}]}
  (root/'performance.json').write_text(json.dumps(performance,indent=2))
  (root/'project.json').write_text(json.dumps(data,indent=2))
  (root/'story.json').write_text(json.dumps({'title':safe,'logline':'','scenes':[]},indent=2))
