@@ -44,3 +44,9 @@ def test_rhubarb_audio_cues_convert_to_viseme_frames(tmp_path):
     cues=import_rhubarb_cues(source,fps=60)
     assert cues[0] == {"frame":1,"expression":"neutral","viseme":"A"}
     assert any(cue["viseme"]=="rest" for cue in cues)
+
+def test_character_library_api_returns_all_seventy_presets():
+    from oxygen_forge.characters.library import list_characters, get_character
+    entries=list_characters()
+    assert len(entries)==70
+    assert get_character("oxygen_hero")["hair"]=="spiky"
