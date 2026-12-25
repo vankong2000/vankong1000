@@ -1,0 +1,83 @@
+name: OXYGEN Forge — 2D Cartoon Production
+on:
+  workflow_dispatch:
+    inputs:
+      width:
+        description: Output width (1920 for delivery)
+        required: false
+        default: "1920"
+      fps:
+        description: Delivery frame rate
+        required: false
+        default: "60"
+  push:
+    paths:
+      - 'index.html'
+      - 'draw.js'
+      - 'rain.js'
+      - 'details.js'
+      - 'timing.js'
+      - 'settings.js'
+      - 'scripts/**'
+      - 'oxygen_forge/twod/**'
+      - 'oxygen_forge/cli.py'
+      - '.github/workflows/oxygen-forge-2d.yml'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: oxygen-forge-2d-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  render-2d:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install FFmpeg and Python dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+          python -m pip install -e .
+          python -m playwright install --with-deps chromium
+      - name: Render all original 2D cartoon scenes
+        env:
+          OUTPUT_WIDTH: ${{ github.event.inputs.width || '1920' }}
+          OUTPUT_FPS: ${{ github.event.inputs.fps || '60' }}
+        run: |
+          python -m oxygen_forge.cli render-2d all --width "$OUTPUT_WIDTH" --fps "$OUTPUT_FPS" --out /tmp/oxygen-2d
+      - name: Validate MP4 streams and delivery frame rate
+        env:
+          OUTPUT_WIDTH: ${{ github.event.inputs.width || '1920' }}
+          OUTPUT_FPS: ${{ github.event.inputs.fps || '60' }}
+        run: |
+          set -euo pipefail
+          for scene in speed rank bottle grip rain verdict; do
+            file="/tmp/oxygen-2d/$scene.mp4"
+            test -s "$file"
+            ffprobe -v error -select_streams v:0 -show_entries stream=width,height,r_frame_rate -of json "$file" > "/tmp/oxygen-2d/$scene.probe.json"
+            python - "$file" "$OUTPUT_WIDTH" "$OUTPUT_FPS" <<'PY'
+          import json, subprocess, sys
+          path, width, fps = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
+          data = json.loads(subprocess.check_output([
+              'ffprobe','-v','error','-select_streams','v:0',
+              '-show_entries','stream=width,height,r_frame_rate','-of','json',path], text=True))
+          stream = data['streams'][0]
+          assert stream['width'] == width, stream
+          assert stream['height'] == width * 9 // 16, stream
+          assert stream['r_frame_rate'] == f'{fps}/1', stream
+          print(path, stream)
+          PY
+          done
+      - name: Upload 2D cartoon scene renders
+        uses: actions/upload-artifact@v4
+        with:
+          name: oxygen-forge-2d-cartoon-scenes
+          path: /tmp/oxygen-2d/*.mp4
+          if-no-files-found: error
+          retention-days: 14
