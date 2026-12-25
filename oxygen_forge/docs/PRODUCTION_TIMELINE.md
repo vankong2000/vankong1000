@@ -1,0 +1,46 @@
+# OXYGEN Forge production timeline
+
+The edit decision list is a portable JSON document that can describe a mixed
+2D/3D edit with voice-over, music, effects and subtitle assets. It is separate
+from the original Canvas 2D renderer and the Blender scene builder: both can
+produce media that is then assembled by the timeline layer.
+
+## Minimal example
+
+```json
+{
+  "fps": 60,
+  "resolution": [1920, 1080],
+  "clips": [
+    {"id":"opening-3d","kind":"video","source":"renders/opening.mp4","start":0,"duration":5,"layer":0},
+    {"id":"2d-overlay","kind":"video","source":"renders/diagram.mp4","start":1.2,"duration":2.5,"layer":1},
+    {"id":"narration","kind":"voiceover","source":"audio/voice.wav","start":0,"duration":5,"gain":1.0},
+    {"id":"score","kind":"music","source":"audio/music.wav","start":0,"duration":5,"gain":0.16},
+    {"id":"impact","kind":"sfx","source":"audio/impact.wav","start":2.1,"duration":0.8,"gain":0.75}
+  ]
+}
+```
+
+Validate the edit and write a render-plan report:
+
+```bash
+oxygen-forge timeline-validate projects/episode/timeline.json --report projects/episode/timeline-report.json
+```
+
+The current exporter builds an FFmpeg filter graph for video/image layers and
+audio/voice-over/music/SFX tracks, targeting 60 fps and Full HD by default.
+Subtitle entries are represented in the EDL schema but are not yet burned into
+the exported video; use a pre-rendered subtitle plate until the subtitle
+compositor is completed. The current FFmpeg plan is returned as an argv list
+inside the report; it is not automatically executed by this command.
+
+## Blender motion library
+
+`oxygen_forge.animation.motion_library.build_motion` provides deterministic
+procedural actions: idle, walk, run, jump, sit, talk, react, point and wave.
+Set `motion`, `motion_cycles` and `motion_intensity` in
+`performance.json` to select a motion when using the Blender scene builder.
+Motion clips are keyframed at the scene frame rate. Character-specific retargeting,
+foot locking, contact solving and animation blending remain separate follow-up
+systems; the current library is a procedural blocking layer, not a replacement
+for hand-authored acting.
