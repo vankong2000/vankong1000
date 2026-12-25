@@ -2,7 +2,7 @@
 <style>@font-face{font-family:Ink;src:url(assets/font.woff2);font-weight:300 800}body{background:#100e24;color:white;margin:3vh auto;width:min(94vw,1200px);font:16px Ink,Arial}canvas{width:100%;display:block;margin:14px auto}input{width:70%}button,select{padding:8px;background:#fcd655;color:#211040;border:0;border-radius:8px;font:bold 15px Arial}</style>
 <select id=pick><option>rain</option><option>speed</option><option>rank</option><option>bottle</option><option>grip</option><option selected>verdict</option></select> <button id=go>Play / stop</button> <input id=seek type=range min=0 value=0><span id=pos></span>
 <canvas width=1920 height=1080></canvas>Silent layout preview · 25 fps · edit settings.js and reload. Render the sound mix with scripts/render.py.
-<script src=settings.js></script><script src=draw.js></script><script src=rain.js></script><script src=timing.js></script><script src=details.js></script>
+<script src=settings.js></script><script src=draw.js></script><script src=characters2d.js></script><script src=rain.js></script><script src=timing.js></script><script src=details.js></script>
 <script>
 const durations={rain:300,speed:36,rank:22,bottle:132,grip:59,verdict:62},can=document.querySelector('canvas'),c=can.getContext('2d')
 function render(id,f,v=3,edit={}){let o={...settings,...edit};c.save();c.setTransform(can.width/960,0,0,can.height/540,0,0);c.lineCap='round';c.lineJoin='round';c.fillStyle='#fbf7ea';c.fillRect(0,0,960,540);(v>=3?revised:{rain,speed,rank,bottle,grip,verdict})[id](f,v,o);c.restore()}
