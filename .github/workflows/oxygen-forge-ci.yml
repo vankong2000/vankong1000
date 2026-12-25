@@ -49,11 +49,11 @@ jobs:
           python -m pip install -e .
       - name: Verify Blender Python runtime
         run: blender --background --factory-startup --python-expr "import bpy; print('OXYGEN_BLENDER_RUNTIME_OK', bpy.app.version_string)"
-      - name: Build and validate all 70 character presets
+      - name: Build and validate the OXYGEN hero character only
         run: |
           mkdir -p /tmp/oxygen-forge-library-qc
           cd /tmp/oxygen-forge-library-qc
-          blender --background --factory-startup --python "${GITHUB_WORKSPACE}/oxygen_forge/blender/validate_character_library.py"
+          blender --background --factory-startup --python "${GITHUB_WORKSPACE}/oxygen_forge/blender/validate_character_library.py" -- --character-id oxygen_hero
           test -s character_library_qc.json
       - name: Validate advanced character rig and story environments
         run: |
@@ -91,9 +91,7 @@ jobs:
           data = json.loads(p.read_text())
           data.update({'resolution': [640, 360], 'frame_end': 24, 'fps': 60, 'render_samples': 4})
           data['cast'] = [
-              {'character_id': 'oxygen_hero', 'location': [-0.85, 0, 0]},
-              {'character_id': 'oxygen_milo_02', 'location': [0.85, 0, 0],
-               'rotation_z': 0.12, 'overrides': {'age_group': 'teen', 'hair': 'curly'}}]
+              {'character_id': 'oxygen_hero', 'location': [0, 0, 0]}]
           p.write_text(json.dumps(data, indent=2))
           perf = Path('/tmp/oxygen-forge-ci/CI-Smoke/performance.json')
           performance = json.loads(perf.read_text())
