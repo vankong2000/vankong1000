@@ -1,28 +1,49 @@
-"""Deterministic body acting and camera blocking helpers for Blender scenes."""
+"""Deterministic full-body acting, locomotion and camera blocking helpers."""
 import bpy, math
 from mathutils import Vector
 
-def animate_body(rig, start, end, style="explainer"):
-    keys={
-      "explainer":[(0,0,0),(0,.035,-.06),(0,-.025,.05),(0,0,0)],
-      "walk":[(0,.08,-.16),(0,-.08,.16),(0,.08,-.16),(0,-.08,.16)],
-      "react":[(0,0,0),(-.12,.08,-.18),(.08,-.05,.12),(0,0,0)],
-      "idle":[(0,0,0),(.015,.02,.015),(-.015,-.02,-.015),(0,0,0)]}
-    samples=keys.get(style,keys["explainer"])
-    bones=[("spine",.55),("head",1.0),("upper_arm.L",.8),("upper_arm.R",.8)]
-    for i,(bone_name,weight) in enumerate(bones):
-        pb=rig.pose.bones.get(bone_name)
-        if not pb: continue
-        pb.rotation_mode="XYZ"
-        for j,(x,y,z) in enumerate(samples):
-            f=int(start+(end-start)*j/(len(samples)-1))
-            pb.rotation_euler=(x*weight,y*weight,z*weight)
-            pb.keyframe_insert("rotation_euler",frame=f)
+def animate_body(rig,start,end,style="explainer"):
+    frames=[start,int(start+(end-start)*.25),int(start+(end-start)*.5),int(start+(end-start)*.75),end]
+    for idx,frame in enumerate(frames):
+        t=idx/4.0; phase=math.sin(2*math.pi*t)
+        for side,sign in (("L",1),("R",-1)):
+            for bone_name in ("upper_arm","forearm","hand","thigh","shin","foot"):
+                pb=rig.pose.bones.get(bone_name+"."+side)
+                if not pb: continue
+                pb.rotation_mode="XYZ"; angle=0.0
+                if style=="walk":
+                    if bone_name=="thigh": angle=sign*phase*.38
+                    elif bone_name=="shin": angle=max(0.0,-sign*phase)*.42
+                    elif bone_name=="upper_arm": angle=-sign*phase*.30
+                    elif bone_name=="forearm": angle=.12
+                elif style=="react":
+                    if bone_name=="upper_arm": angle=-.75+(.12*phase)
+                    elif bone_name=="forearm": angle=-.45
+                elif style=="explainer":
+                    if bone_name=="upper_arm": angle=-.25 if side=="L" else -.48
+                    elif bone_name=="forearm": angle=.20*phase
+                    elif bone_name=="hand": angle=.08*phase
+                pb.rotation_euler=(0.0,angle,sign*angle*.12)
+                pb.keyframe_insert("rotation_euler",frame=frame)
+        for bone_name in ("spine","head"):
+            pb=rig.pose.bones.get(bone_name)
+            if pb:
+                pb.rotation_mode="XYZ"
+                pb.rotation_euler=(.025*phase,.02*phase,.035*phase if style!="react" else .12*phase)
+                pb.keyframe_insert("rotation_euler",frame=frame)
+        for side in ("L","R"):
+            for digit in range(1,5):
+                pb=rig.pose.bones.get("finger"+str(digit)+"."+side)
+                if pb:
+                    pb.rotation_mode="XYZ"
+                    pb.rotation_euler[1]=.12 if style=="explainer" else 0.0
+                    pb.keyframe_insert("rotation_euler",frame=frame)
+    if rig.animation_data and rig.animation_data.action:
+        rig.animation_data.action.name="OXYGEN_Body_"+style
     return True
 
-def animate_camera(camera, target, start, end, move="push_in"):
-    camera.data.lens=50
-    camera.rotation_mode="XYZ"
+def animate_camera(camera,target,start,end,move="push_in"):
+    camera.data.lens=50; camera.rotation_mode="XYZ"
     offsets={"push_in":((3.3,-8.5,3.0),(2.7,-6.5,2.6)),
              "orbit":((4.8,-7.0,3.2),(-4.8,-7.0,3.2)),
              "static":((3.3,-8.5,3.0),(3.3,-8.5,3.0)),
