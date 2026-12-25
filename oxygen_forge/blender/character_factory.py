@@ -107,8 +107,27 @@ def build_character(spec, collection=None):
         add(_sphere("Hood",(0,.22,.98*unit),(.37,.22,.42*unit),cloth,collection),"spine")
     for side in (-1,1):
         sleeve=_sphere("Sleeve",(side*.52*bs,0,1.02*unit),(.19*bs,.2,.48*unit),cloth,collection)
-        sleeve.rotation_euler.y=side*-.28; add(sleeve,"spine")
-    if spec.get("id")=="oxygen_hero":
+        sleeve.rotation_euler.y=side*-.28; add(sleeve,"upper_arm.L" if side==1 else "upper_arm.R")
+        # Articulated forearms, hands, legs and feet; each piece is independently poseable.
+        fore=_sphere("Forearm", (side*.82,-.005,.94*unit),(.145*bs,.16,.34*unit),cloth,collection)
+        fore.rotation_euler.y=side*-.18; add(fore,"forearm.L" if side==1 else "forearm.R")
+        hand=_sphere("Hand", (side*1.02,-.015,.88*unit),(.13*bs,.13,.15*unit),skin,collection)
+        add(hand,"hand.L" if side==1 else "hand.R")
+        thigh=_sphere("Thigh", (side*.23,.0,.48*unit),(.22*bs,.23,.34*unit),cloth,collection)
+        add(thigh,"thigh.L" if side==1 else "thigh.R")
+        shin=_sphere("Shin", (side*.23,-.005,.19*unit),(.16*bs,.17,.24*unit),cloth,collection)
+        add(shin,"shin.L" if side==1 else "shin.R")
+        foot=_sphere("Foot", (side*.23,-.13,.055*unit),(.17*bs,.29,.09*unit),cloth,collection)
+        add(foot,"foot.L" if side==1 else "foot.R")
+    outfit=spec.get("outfit","hoodie")
+    if outfit in ("jacket","uniform"):
+        for side in (-1,1):
+            panel=_sphere("Jacket panel",(side*.23,-.30,.94*unit),(.23,.045,.48*unit),hairmat,collection)
+            add(panel,"spine")
+    elif outfit=="shirt":
+        collar=_sphere("Shirt collar",(0,-.315,1.30*unit),(.22,.045,.12),white,collection)
+        add(collar,"spine")
+    if spec.get("id")=="oxygen_hero" or outfit=="hoodie":
         # Small hoodie drawstrings make the dark outfit read clearly on camera.
         for side in (-1,1):
             cord_curve=bpy.data.curves.new("Hoodie drawstring","CURVE")
