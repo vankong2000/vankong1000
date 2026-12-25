@@ -1,0 +1,73 @@
+{
+  "schema_version": 2,
+  "name": "IF-OXYGEN-Episode-001-Gravity",
+  "fps": 60,
+  "resolution": [
+    1920,
+    1080
+  ],
+  "frame_end": 1800,
+  "render_samples": 16,
+  "scenes": [],
+  "cast": [
+    {
+      "character_id": "oxygen_hero",
+      "location": [
+        -1.35,
+        0,
+        0
+      ],
+      "performance": {
+        "body_style": "react",
+        "motion": "wave",
+        "motion_cycles": 1,
+        "motion_intensity": 0.7
+      }
+    },
+    {
+      "character_id": "oxygen_milo_02",
+      "location": [
+        0,
+        0.35,
+        0
+      ],
+      "performance": {
+        "body_style": "react",
+        "motion": "react",
+        "motion_cycles": 1,
+        "motion_intensity": 0.8
+      },
+      "overrides": {
+        "age_group": "teen",
+        "hair": "curly",
+        "body_color": "#F0A34A",
+        "hair_color": "#3A2418"
+      }
+    },
+    {
+      "character_id": "oxygen_milo_03",
+      "location": [
+        1.35,
+        0,
+        0
+      ],
+      "performance": {
+        "body_style": "react",
+        "motion": "walk",
+        "motion_cycles": 1,
+        "motion_intensity": 0.45
+      },
+      "overrides": {
+        "age_group": "elder",
+        "hair": "short",
+        "body_color": "#B77ACB",
+        "hair_color": "#D8D8D8"
+      }
+    }
+  ],
+  "assets": {
+    "characters": [],
+    "environments": [],
+    "props": []
+  }
+}
