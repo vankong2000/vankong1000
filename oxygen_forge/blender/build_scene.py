@@ -4,8 +4,10 @@ from pathlib import Path
 from mathutils import Vector
 HERE=Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE))
+sys.path.insert(0,str(HERE.parent))
 sys.path.insert(0,str(HERE.parent/"animation"))
 from character_factory import build_character
+from characters.library import get_character
 from advanced_rig import build_advanced_rig, animate_face
 from body_performance import animate_body, animate_camera
 from environment_library import setup_environment
@@ -19,10 +21,12 @@ def build(project_file):
     for c in list(bpy.data.collections):
         if c.name!="Collection": bpy.data.collections.remove(c)
     spec_file=root/"assets"/"characters"/"hero.json"
-    spec=json.loads(spec_file.read_text()) if spec_file.exists() else {
-      "id":"oxygen_hero","name":"OXYGEN Hero","hair":"spiky","outfit":"hoodie",
-      "proportions":{"head":1.08,"body":1.0,"height":1.8},
-      "colors":{"skin":"#20B9D8","hair":"#087DAA","clothes":"#17191F"}}
+    if data.get("character_id"):
+        spec=get_character(data["character_id"],HERE.parent/"assets"/"characters"/"library.json")
+    elif spec_file.exists():
+        spec=json.loads(spec_file.read_text())
+    else:
+        spec=get_character("oxygen_hero",HERE.parent/"assets"/"characters"/"library.json")
     built=build_character(spec); rig=built["rig"]
     build_advanced_rig(rig)
     perf_file=root/"performance.json"
