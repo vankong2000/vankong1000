@@ -1,0 +1,83 @@
+{
+  "channel": "IF OXYGEN",
+  "title": "What If Gravity Disappeared for 5 Seconds?",
+  "duration_seconds": 30,
+  "format": "WHAT IF cinematic 3D cartoon",
+  "fps": 60,
+  "resolution": [
+    1920,
+    1080
+  ],
+  "logline": "A normal city moment turns into a five-second gravity blackout. Three stick-figure citizens float, collide gently, then drop safely as gravity returns.",
+  "narration": [
+    {
+      "start": 0,
+      "end": 4,
+      "text": "What if gravity vanished… right now?"
+    },
+    {
+      "start": 4,
+      "end": 9,
+      "text": "For five seconds, everything not tied down would rise."
+    },
+    {
+      "start": 9,
+      "end": 15,
+      "text": "People, phones, bags—even the traffic around you."
+    },
+    {
+      "start": 15,
+      "end": 21,
+      "text": "Then gravity would snap back. And the landing? That’s the dangerous part."
+    },
+    {
+      "start": 21,
+      "end": 27,
+      "text": "Five seconds without gravity could change an ordinary day forever."
+    },
+    {
+      "start": 27,
+      "end": 30,
+      "text": "What would you grab first?"
+    }
+  ],
+  "shots": [
+    {
+      "time": "00:00-00:05",
+      "visual": "Wide establishing shot of a colorful stylized city street. Cyan-haired OXYGEN hero notices a strange upward pull.",
+      "camera": "wide push-in",
+      "action": "hero turns from camera toward floating objects"
+    },
+    {
+      "time": "00:05-00:10",
+      "visual": "A teen and an older passerby begin floating above the pavement; loose props rise.",
+      "camera": "medium tracking",
+      "action": "surprised reactions, arms reach upward"
+    },
+    {
+      "time": "00:10-00:15",
+      "visual": "The trio float at different heights as bags and a ball drift overhead.",
+      "camera": "orbit",
+      "action": "characters look around and try to stabilize"
+    },
+    {
+      "time": "00:15-00:21",
+      "visual": "Gravity returns; the characters descend toward the street.",
+      "camera": "crane down",
+      "action": "brace and bend knees"
+    },
+    {
+      "time": "00:21-00:27",
+      "visual": "They land safely in a stylized comedic beat; the hero looks at camera.",
+      "camera": "close-up push-in",
+      "action": "hero confident reaction"
+    },
+    {
+      "time": "00:27-00:30",
+      "visual": "Clean end-card composition with hero centered.",
+      "camera": "static",
+      "action": "hold"
+    }
+  ],
+  "production_note": "First production pass uses one continuous Blender environment and a three-character cast. It is a visual animatic/prototype, not a finished multi-shot episode. Dialogue captions are supplied separately; no voice recording is fabricated."
+}
