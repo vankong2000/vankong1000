@@ -2,6 +2,8 @@
 import bpy,sys,json,math
 from pathlib import Path
 from mathutils import Vector
+# Blender's embedded Python does not always prepend the executing script directory.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from character_factory import build_character
 
 def material(name,color,roughness=.75):
