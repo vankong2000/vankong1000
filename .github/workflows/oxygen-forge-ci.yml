@@ -1,9 +1,9 @@
 name: OXYGEN Forge CI
 on:
   push:
-    paths: ['oxygen_forge/**', '.github/workflows/oxygen-forge-ci.yml']
+    paths: ['oxygen_forge/**', 'pyproject.toml', '.github/workflows/oxygen-forge-ci.yml']
   pull_request:
-    paths: ['oxygen_forge/**', '.github/workflows/oxygen-forge-ci.yml']
+    paths: ['oxygen_forge/**', 'pyproject.toml', '.github/workflows/oxygen-forge-ci.yml']
   workflow_dispatch:
 jobs:
   tests:
@@ -14,7 +14,6 @@ jobs:
         with:
           python-version: '3.11'
       - run: python -m pip install --upgrade pip
-      - run: python -m pip install -r oxygen_forge/requirements.txt
-      - run: python -m pip install -e ./oxygen_forge
+      - run: python -m pip install -e .
       - run: python -m pytest oxygen_forge/tests -q
       - run: python -m oxygen_forge.cli doctor
