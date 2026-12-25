@@ -94,8 +94,13 @@ jobs:
             /tmp/oxygen-forge-ci/CI-Smoke/renders/CI-Smoke.mp4
             /tmp/oxygen-forge-ci/CI-Smoke/renders/hero-preview.png
             /tmp/oxygen-forge-ci/CI-Smoke/reports/render_report.json
+            /tmp/oxygen-forge-ci/CI-Smoke/reports/geometry_audit.json
+            /tmp/oxygen-forge-ci/CI-Smoke/reports/blender_build.log
             /tmp/oxygen-forge-ci/FullHD-60fps/renders/FullHD-60fps.mp4
             /tmp/oxygen-forge-ci/FullHD-60fps/renders/frame_0001.png
             /tmp/oxygen-forge-ci/FullHD-60fps/reports/render_report.json
+            /tmp/oxygen-forge-ci/FullHD-60fps/reports/geometry_audit.json
+            /tmp/oxygen-forge-ci/FullHD-60fps/reports/blender_build.log
+            /tmp/oxygen-forge-2d
           if-no-files-found: error
           retention-days: 14
