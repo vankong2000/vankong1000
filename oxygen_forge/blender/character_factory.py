@@ -86,15 +86,19 @@ def build_character(spec, collection=None):
     # Hair silhouettes support deterministic variation from character presets.
     style=spec.get("hair","spiky")
     if style in ("spiky","swept"):
-        # A fitted cap plus short upward spikes; keep the forehead and eyes clear.
-        add(_sphere("Hair cap",(0,.015,2.12*unit),(.55*hs,.50*hs,.22*hs),hairmat,collection),"head")
-        # Rounded, compact tufts avoid needle-like spikes and keep the face silhouette clean.
-        for i in range(7):
-            if i==3: continue
-            x=(i-3)*.145*hs
-            z=2.30*unit + (0.015 if i%2 else 0.035)*hs
-            tuft=_sphere("Hair tuft",(x,.005,z),(.105*hs,.13*hs,.13*hs),hairmat,collection)
-            add(tuft,"head")
+        # Low-profile hair base with a readable, tapered silhouette.
+        add(_sphere("Hair cap",(0,.015,2.10*unit),(.52*hs,.47*hs,.16*hs),hairmat,collection),"head")
+        # Five distinct tapered locks replace the old bead-like tufts.
+        # Their slight angle variation keeps the hero recognizable while
+        # allowing other presets to select the swept variant.
+        for i in range(5):
+            x=(i-2)*.19*hs
+            lean=(i-2)*.10 if style=="swept" else (i-2)*.035
+            z=2.25*unit + (0.015 if i%2 else 0.0)*hs
+            spike=_cone("Hair spike",(x,.005,z),.125*hs,.34*hs,hairmat,collection,
+                        rotation=(0,lean,0))
+            spike.scale.y=1.15
+            add(spike,"head")
     elif style=="curly":
         for i in range(13):
             a=2*math.pi*i/13
