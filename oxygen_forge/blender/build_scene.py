@@ -46,6 +46,8 @@ def build(project_file):
     scene.render.resolution_x=int(data.get("resolution",[1920,1080])[0])
     scene.render.resolution_y=int(data.get("resolution",[1920,1080])[1])
     scene.render.resolution_percentage=100; scene.render.fps=int(data.get("fps",60)); scene.render.fps_base=1.0
+    try: scene.eevee.taa_render_samples=int(data.get("render_samples",64))
+    except (AttributeError,TypeError): pass
     scene.frame_start=1; scene.frame_end=int(data.get("frame_end",120))
     scene.render.image_settings.file_format="PNG"; scene.render.image_settings.color_mode="RGBA"
     scene.render.filepath=str(root/"renders"/"frame_")
