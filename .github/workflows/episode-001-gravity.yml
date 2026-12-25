@@ -4,6 +4,8 @@ on:
   push:
     paths:
       - 'productions/episode-001-gravity/**'
+      - 'oxygen_forge/blender/**'
+      - 'oxygen_forge/characters/customizer.py'
       - '.github/workflows/episode-001-gravity.yml'
 permissions:
   contents: read
