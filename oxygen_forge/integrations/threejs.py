@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 AGE_MAP={"child":"child","teen":"teen","adult":"adult","elderly":"elderly"}
-HAIR_MAP={"spiky":"spiky","curly":"curly","swept":"swept","short":"short","none":"cap"}
+HAIR_MAP={"spiky":"spiky","curly":"curly","swept":"swept","short":"short","none":"none"}
 ENV_MAP={"studio":"studio","sunset":"sunset","night":"night","classroom":"classroom"}
 
 def import_threejs_scene(source, output, *, fps=60, resolution=(1920,1080), frame_end=180):
