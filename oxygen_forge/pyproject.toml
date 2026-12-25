@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "oxygen-forge"
+version = "0.2.0"
+description = "Modular 3D animated story production toolkit"
+requires-python = ">=3.10"
+dependencies = ["jsonschema>=4.20"]
+
+[project.scripts]
+oxygen-forge = "oxygen_forge.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["oxygen_forge*"]
