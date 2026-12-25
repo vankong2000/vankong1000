@@ -56,9 +56,11 @@ def build_ffmpeg_plan(data, base_dir="."):
     if not check["ok"]: raise ValueError("; ".join(check["errors"]))
     fps=int(data.get("fps",60)); width,height=map(int,data.get("resolution",[1920,1080]))
     clips=sorted(data["clips"],key=lambda c:(int(c.get("layer",0)),float(c["start"])))
-    inputs=[]; filters=[]; video=[]; audio=[]
+    inputs=[]; filters=[]; video=[]; audio=[]; subtitles=[]
     for c in clips:
-        if c["kind"] in ("subtitle",): continue
+        if c["kind"] == "subtitle":
+            subtitles.append((float(c["start"]),float(c["duration"]),str(Path(base_dir)/c["source"])))
+            continue
         src=str(Path(base_dir)/c["source"])
         inputs.extend(["-i",src]); idx=len(inputs)//2-1
         if c["kind"] in ("video","image"):
@@ -77,12 +79,24 @@ def build_ffmpeg_plan(data, base_dir="."):
         for n,(_,_,label) in enumerate(video[1:],1):
             out=f"mixv{n}"; filters.append(f"[{base}][{label}]overlay=eof_action=pass:shortest=0[{out}]"); base=out
         filters.append(f"[{base}]format=yuv420p[vout]")
+    if video and subtitles:
+        base = "vout"
+        for n,(start,duration,subtitle_path) in enumerate(subtitles,1):
+            escaped=subtitle_path.replace("\\\\","\\\\\\\\").replace(":","\\\\:").replace("'","\\\\'")
+            out=f"vsub{n}"
+            filters.append(f"[{base}]subtitles=filename='{escaped}':enable='between(t,{start:.3f},{start+duration:.3f})'[{out}]")
+            base=out
+        filters.append(f"[{base}]null[vfinal]")
+        # Replace the earlier video map label with the subtitle-composited output.
+        video_output="[vfinal]"
+    else:
+        video_output="[vout]"
     if audio:
         filters.append("".join(f"[{x}]" for x in audio)+f"amix=inputs={len(audio)}:duration=longest:normalize=0[aout]")
     graph=";".join(filters)
     cmd=["ffmpeg","-y",*inputs]
     if graph: cmd += ["-filter_complex",graph]
-    if video: cmd += ["-map","[vout]"]
+    if video: cmd += ["-map",video_output]
     if audio: cmd += ["-map","[aout]"]
     cmd += ["-r",str(fps),"-c:v","libx264","-pix_fmt","yuv420p","-c:a","aac","-movflags","+faststart","output.mp4"]
     return {"command":cmd,"duration":max(float(c["start"])+float(c["duration"]) for c in clips),
