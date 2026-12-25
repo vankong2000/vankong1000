@@ -1,4 +1,4 @@
-"""Build and structurally validate every procedural character preset in Blender."""
+"""Build and structurally validate selected procedural character presets in Blender."""
 import argparse, json, sys
 from pathlib import Path
 import bpy
@@ -14,7 +14,8 @@ library_path = ROOT / "assets" / "characters" / "library.json"
 library = json.loads(library_path.read_text())
 parser = argparse.ArgumentParser()
 parser.add_argument("--character-id", help="Validate only this character while developing the hero.")
-args = parser.parse_args()
+cli_args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+args = parser.parse_args(cli_args)
 characters = library.get("characters", [])
 if args.character_id:
     characters = [spec for spec in characters if spec.get("id") == args.character_id]
