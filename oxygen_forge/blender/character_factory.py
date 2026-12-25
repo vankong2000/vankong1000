@@ -99,9 +99,23 @@ def build_character(spec, collection=None):
                         (.19*hs,.18*hs,.18*hs),hairmat,collection),"head")
     else:
         add(_sphere("Hair cap",(0,0,2.12*unit),(.56*hs,.51*hs,.25*hs),hairmat,collection),"head")
-        if style=="long":
+        if style in ("long","wavy","braided"):
             for side in (-1,1):
-                add(_sphere("Long hair",(side*.48*hs,.05,1.75*unit),(.15*hs,.19,.48*unit),hairmat,collection),"head")
+                shape=(.15*hs,.19,.48*unit) if style=="long" else (.18*hs,.20,.40*unit)
+                add(_sphere("Long hair",(side*.48*hs,.05,1.75*unit),shape,hairmat,collection),"head")
+        elif style=="bun":
+            add(_sphere("Hair bun",(0,.02,2.40*unit),(.22*hs,.22*hs,.22*hs),hairmat,collection),"head")
+        elif style=="short":
+            add(_sphere("Short hair fringe",(0,-.30*hs,2.03*unit),(.42*hs,.20*hs,.15*hs),hairmat,collection),"head")
+        elif style=="headphones":
+            for side in (-1,1):
+                add(_sphere("Headphone cup",(side*.57*hs,-.01,1.82*unit),(.12,.14,.18),cloth,collection),"head")
+            # The headband is a curved arc above the skull.
+            curve=bpy.data.curves.new("Headphone band","CURVE"); curve.dimensions="3D"; curve.bevel_depth=.035
+            spl=curve.splines.new("POLY"); spl.points.add(8)
+            for j,pt in enumerate(spl.points):
+                angle=math.pi*j/8; pt.co=(.57*hs*math.cos(angle),.01,2.20*unit+.20*math.sin(angle),1)
+            obj=bpy.data.objects.new("Headphone band",curve); collection.objects.link(obj); obj.data.materials.append(cloth); add(obj,"head")
     # Hoodie hood and sleeves create a readable silhouette.
     if spec.get("outfit","hoodie")=="hoodie":
         add(_sphere("Hood",(0,.22,.98*unit),(.37,.22,.42*unit),cloth,collection),"spine")
@@ -111,8 +125,16 @@ def build_character(spec, collection=None):
         # Articulated forearms, hands, legs and feet; each piece is independently poseable.
         fore=_sphere("Forearm", (side*.82,-.005,.94*unit),(.145*bs,.16,.34*unit),cloth,collection)
         fore.rotation_euler.y=side*-.18; add(fore,"forearm.L" if side==1 else "forearm.R")
-        hand=_sphere("Hand", (side*1.02,-.015,.88*unit),(.13*bs,.13,.15*unit),skin,collection)
-        add(hand,"hand.L" if side==1 else "hand.R")
+        hand=_sphere("Palm", (side*1.02,-.045,.88*unit),(.14*bs,.085,.13*unit),skin,collection)
+        suffix="L" if side==1 else "R"
+        add(hand,"hand."+suffix)
+        # Five individually articulated digits: four fingers plus an opposable thumb.
+        for finger in range(4):
+            fx=side*(.94+finger*.052)*bs
+            digit=_sphere("Finger", (fx,-.055,.735*unit),(.027*bs,.032,.105*unit),skin,collection)
+            add(digit,"finger"+str(finger+1)+"."+suffix)
+        thumb=_sphere("Thumb",(side*1.17*bs,-.065,.835*unit),(.045*bs,.04,.105*unit),skin,collection)
+        thumb.rotation_euler.y=side*-.45; add(thumb,"thumb."+suffix)
         thigh=_sphere("Thigh", (side*.23,.0,.48*unit),(.22*bs,.23,.34*unit),cloth,collection)
         add(thigh,"thigh.L" if side==1 else "thigh.R")
         shin=_sphere("Shin", (side*.23,-.005,.19*unit),(.16*bs,.17,.24*unit),cloth,collection)
