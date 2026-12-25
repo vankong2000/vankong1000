@@ -10,9 +10,11 @@ def test_new_project_targets_full_hd_sixty_fps_and_performance(tmp_path):
     performance=json.loads((root/"performance.json").read_text())
     assert project["resolution"] == [1920,1080]
     assert project["fps"] == 60
-    assert project["frame_end"] >= 600
+    assert project["frame_end"] >= 10800
     assert len(performance["cues"]) >= 5
     assert validate_project(root)["ok"]
+    assert (root/"assets/characters/library.json").exists()
+    assert (root/"assets/environments/library.json").exists()
 
 def test_character_and_environment_libraries_are_populated():
     chars=json.loads((ROOT/"assets/characters/library.json").read_text())
