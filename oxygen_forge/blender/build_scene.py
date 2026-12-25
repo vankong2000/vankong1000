@@ -9,6 +9,8 @@ sys.path.insert(0,str(HERE.parent/"animation"))
 from character_factory import build_character
 from characters.library import get_character
 from advanced_rig import build_advanced_rig, animate_face
+sys.path.insert(0,str(HERE.parent/"animation"))
+from smooth_weights import apply_smooth_weights
 from body_performance import animate_body, animate_camera
 from environment_library import setup_environment
 sys.path.insert(0,str(HERE.parent/"audio"))
@@ -33,6 +35,7 @@ def build(project_file):
         spec=get_character("oxygen_hero",library_file)
     built=build_character(spec); rig=built["rig"]
     build_advanced_rig(rig)
+    smooth_weighted=apply_smooth_weights(rig,built["parts"])
     perf_file=root/"performance.json"
     perf=json.loads(perf_file.read_text()) if perf_file.exists() else {}
     env_name=perf.get("environment","studio"); light_name=perf.get("lighting","cinematic")
@@ -60,7 +63,7 @@ def build(project_file):
         perf["cues"]=import_rhubarb_cues(rhubarb,scene.render.fps)
     face_cues=animate_face(scene,rig,built["parts"],perf)
     scene["oxygen_environment"]=env_name; scene["oxygen_lighting"]=light_name
-    scene["oxygen_face_cues"]=face_cues; scene["oxygen_output_profile"]="1080p_60fps" if (scene.render.resolution_x,scene.render.resolution_y,scene.render.fps)==(1920,1080,60) else "custom"
+    scene["oxygen_face_cues"]=face_cues; scene["oxygen_smooth_weighted_meshes"]=smooth_weighted; scene["oxygen_output_profile"]="1080p_60fps" if (scene.render.resolution_x,scene.render.resolution_y,scene.render.fps)==(1920,1080,60) else "custom"
     scene.frame_set(scene.frame_start)
     bpy.ops.render.render(animation=True)
 
