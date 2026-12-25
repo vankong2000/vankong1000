@@ -47,10 +47,23 @@ def build(project_file):
             spec=json.loads(spec_file.read_text())
         else:
             spec=get_character("oxygen_hero",library_file)
-        overrides=member.get("overrides",member.get("character_overrides",{}))
+        overrides=dict(member.get("overrides",member.get("character_overrides",{})) or {})
         if index==0 and not overrides:
-            overrides=data.get("character_overrides",{})
+            overrides=dict(data.get("character_overrides",{}) or {})
         if overrides:
+            # Normalize episode-facing aliases to the character customizer API.
+            overrides=dict(overrides)
+            if overrides.get("age_group") == "elder":
+                overrides["age_group"] = "elderly"
+            colors=dict(overrides.pop("colors",{}) or {})
+            for source_key, target_key in (("body_color","skin"),("skin_color","skin"),
+                                           ("hair_color","hair"),("outfit_color","clothes"),
+                                           ("clothes_color","clothes")):
+                value=overrides.pop(source_key,None)
+                if value is not None:
+                    colors[target_key]=value
+            if colors:
+                overrides["colors"]=colors
             spec=customize_character(spec,**overrides)
         built=build_character(spec)
         rig=built["rig"]
