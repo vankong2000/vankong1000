@@ -56,9 +56,6 @@ jobs:
           python -m oxygen_forge.cli render /tmp/oxygen-forge-ci/CI-Smoke
           test -s /tmp/oxygen-forge-ci/CI-Smoke/renders/CI-Smoke.mp4
           test -s /tmp/oxygen-forge-ci/CI-Smoke/reports/render_report.json
-            /tmp/oxygen-forge-ci/FullHD-60fps/renders/FullHD-60fps.mp4
-            /tmp/oxygen-forge-ci/FullHD-60fps/renders/frame_0001.png
-            /tmp/oxygen-forge-ci/FullHD-60fps/reports/render_report.json
           cp /tmp/oxygen-forge-ci/CI-Smoke/renders/frame_0001.png /tmp/oxygen-forge-ci/CI-Smoke/renders/hero-preview.png
           python -m oxygen_forge.cli new-project --name FullHD-60fps --out /tmp/oxygen-forge-ci
           python - <<'PY'
@@ -79,5 +76,8 @@ jobs:
             /tmp/oxygen-forge-ci/CI-Smoke/renders/CI-Smoke.mp4
             /tmp/oxygen-forge-ci/CI-Smoke/renders/hero-preview.png
             /tmp/oxygen-forge-ci/CI-Smoke/reports/render_report.json
+            /tmp/oxygen-forge-ci/FullHD-60fps/renders/FullHD-60fps.mp4
+            /tmp/oxygen-forge-ci/FullHD-60fps/renders/frame_0001.png
+            /tmp/oxygen-forge-ci/FullHD-60fps/reports/render_report.json
           if-no-files-found: error
           retention-days: 14
