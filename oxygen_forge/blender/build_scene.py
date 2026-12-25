@@ -11,7 +11,8 @@ from characters.library import get_character
 from advanced_rig import build_advanced_rig, animate_face
 sys.path.insert(0,str(HERE.parent/"animation"))
 from smooth_weights import apply_smooth_weights
-from body_performance import animate_body, animate_camera\nfrom motion_library import build_motion, SUPPORTED_MOTIONS
+from body_performance import animate_body, animate_camera
+from motion_library import build_motion, SUPPORTED_MOTIONS
 from environment_library import setup_environment
 sys.path.insert(0,str(HERE.parent/"audio"))
 from lipsync import import_rhubarb_cues
