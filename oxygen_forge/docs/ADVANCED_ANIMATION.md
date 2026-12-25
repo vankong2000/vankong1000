@@ -14,4 +14,4 @@ Character presets live in `assets/characters/library.json`; environment presets 
 `assets/environments/library.json`. Character JSON remains editable per project.
 The generated rig is a procedural humanoid rig with IK controls, not a replacement
 for hand-authored animator rigs or motion-capture cleanup. Lip sync is cue-driven
-viseme animation; audio-to-phoneme alignment is a separate upstream task.
+viseme animation; audio-to-phoneme alignment can be generated with Rhubarb Lip Sync: place its JSON output at audio/rhubarb.json and the Blender scene builder imports it into the 60-fps viseme timeline. The executable is an optional external dependency and is not bundled.
