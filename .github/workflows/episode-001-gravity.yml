@@ -1,0 +1,63 @@
+name: IF OXYGEN — Episode 001 (Gravity Blackout)
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'productions/episode-001-gravity/**'
+      - '.github/workflows/episode-001-gravity.yml'
+permissions:
+  contents: read
+  actions: write
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install Blender, FFmpeg and OXYGEN Forge
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender ffmpeg libegl1 libgl1
+          python -m pip install --upgrade pip
+          python -m pip install -e .
+          python -m pip install -r oxygen_forge/requirements.txt
+      - name: Prepare episode project
+        run: |
+          mkdir -p /tmp/oxygen-episode
+          cp -a productions/episode-001-gravity /tmp/oxygen-episode/episode
+          mkdir -p /tmp/oxygen-episode/episode/assets/characters /tmp/oxygen-episode/episode/assets/environments
+          cp oxygen_forge/assets/characters/library.json /tmp/oxygen-episode/episode/assets/characters/library.json
+          cp oxygen_forge/assets/environments/library.json /tmp/oxygen-episode/episode/assets/environments/library.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p=Path('/tmp/oxygen-episode/episode/project.json')
+          d=json.loads(p.read_text())
+          d['name']='IF-OXYGEN-Episode-001-Gravity'
+          p.write_text(json.dumps(d,indent=2))
+          PY
+      - name: Render 30-second 1080p 60fps episode
+        run: |
+          python -m oxygen_forge.cli validate /tmp/oxygen-episode/episode
+          python -m oxygen_forge.cli render /tmp/oxygen-episode/episode
+          test -s /tmp/oxygen-episode/episode/renders/IF-OXYGEN-Episode-001-Gravity.mp4
+          ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=width,height,r_frame_rate,nb_read_frames -show_entries format=duration -of json /tmp/oxygen-episode/episode/renders/IF-OXYGEN-Episode-001-Gravity.mp4 | tee /tmp/oxygen-episode/ffprobe.json
+      - name: Collect preview frames and QC reports
+        if: always()
+        run: |
+          mkdir -p /tmp/oxygen-episode/delivery
+          cp -a /tmp/oxygen-episode/episode/renders /tmp/oxygen-episode/delivery/ 2>/dev/null || true
+          cp -a /tmp/oxygen-episode/episode/reports /tmp/oxygen-episode/delivery/ 2>/dev/null || true
+          cp productions/episode-001-gravity/story.json /tmp/oxygen-episode/delivery/
+          cp productions/episode-001-gravity/narration.srt /tmp/oxygen-episode/delivery/
+          cp /tmp/oxygen-episode/ffprobe.json /tmp/oxygen-episode/delivery/ 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: IF-OXYGEN-Episode-001-Gravity
+          path: /tmp/oxygen-episode/delivery/
+          if-no-files-found: warn
+          retention-days: 14
