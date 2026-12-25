@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "characters": [
+    {"id":"oxygen_hero","name":"OXYGEN Hero","hair":"spiky","outfit":"hoodie","proportions":{"head":1.08,"body":1.0,"height":1.8},"colors":{"skin":"#20B9D8","hair":"#087DAA","clothes":"#17191F"}},
+    {"id":"oxygen_hero_swept","name":"OXYGEN Hero Swept","hair":"swept","outfit":"hoodie","proportions":{"head":1.04,"body":1.0,"height":1.82},"colors":{"skin":"#20B9D8","hair":"#087DAA","clothes":"#17191F"}},
+    {"id":"curly_explorer","name":"Curly Explorer","hair":"curly","outfit":"hoodie","proportions":{"head":1.0,"body":1.05,"height":1.75},"colors":{"skin":"#E5A66F","hair":"#4A2B20","clothes":"#345B4A"}},
+    {"id":"long_hair_scientist","name":"Long Hair Scientist","hair":"long","outfit":"hoodie","proportions":{"head":1.02,"body":.96,"height":1.78},"colors":{"skin":"#B9D8E8","hair":"#49345F","clothes":"#252B42"}},
+    {"id":"masked_runner","name":"Masked Runner","hair":"cap","outfit":"hoodie","proportions":{"head":.96,"body":1.12,"height":1.88},"colors":{"skin":"#D99B78","hair":"#242B32","clothes":"#B64D35"}}
+  ],
+  "hair_styles":["spiky","swept","curly","long","cap"],
+  "outfits":["hoodie","jacket","shirt","uniform"],
+  "expression_presets":["neutral","confident","happy","surprised","angry","curious","blink"],
+  "visemes":["rest","A","E","O","U","M","B","P","F","L"]
+}
