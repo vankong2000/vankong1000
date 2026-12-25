@@ -12,16 +12,17 @@ def _mat(name, color, roughness=0.72):
     return m
 
 def _sphere(name, loc, scale, mat, collection):
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=20, location=loc)
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=48, ring_count=32, location=loc)
     o=bpy.context.object; o.name=name; o.scale=scale
     if mat: o.data.materials.append(mat)
     for p in o.data.polygons: p.use_smooth=True
+    sub=o.modifiers.new("OXYGEN smooth silhouette","SUBSURF"); sub.levels=1; sub.render_levels=1
     for c in list(o.users_collection): c.objects.unlink(o)
     collection.objects.link(o)
     return o
 
 def _cone(name, loc, radius, depth, mat, collection, rotation=(0,0,0)):
-    bpy.ops.mesh.primitive_cone_add(vertices=20, radius1=radius, radius2=0.015,
+    bpy.ops.mesh.primitive_cone_add(vertices=32, radius1=radius, radius2=0.008,
                                    depth=depth, location=loc, rotation=rotation)
     o=bpy.context.object; o.name=name
     if mat: o.data.materials.append(mat)
@@ -71,6 +72,16 @@ def build_character(spec, collection=None):
         x=side*.205*hs
         add(_sphere("Eye", (x,-.477*hs,1.79*unit),(.105*hs,.055,.145*hs),white,collection),"head")
         add(_sphere("Pupil",(x,-.526*hs,1.79*unit),(.047*hs,.026,.082*hs),black,collection),"head")
+        add(_sphere("Iris",(x,-.548*hs,1.79*unit),(.034*hs,.018,.061*hs),hairmat,collection),"head")
+        add(_sphere("Eye catchlight",(x-.012*hs,-.565*hs,1.825*unit),(.014*hs,.009,.021*hs),white,collection),"head")
+        lid_curve=bpy.data.curves.new("Upper eyelid","CURVE"); lid_curve.dimensions="3D"; lid_curve.bevel_depth=.018*hs; lid_curve.bevel_resolution=4
+        lid_spline=lid_curve.splines.new("POLY"); lid_spline.points.add(4)
+        for j,pt in enumerate(lid_spline.points):
+            xx=x+((j-2)*.075*hs); zz=1.91*unit+(.035*hs*(1-abs(j-2)/2))
+            pt.co=(xx,-.50*hs,zz,1)
+        lid=bpy.data.objects.new("Upper eyelid",lid_curve); collection.objects.link(lid); lid.data.materials.append(skin); add(lid,"head")
+        add(_sphere("Ear",(side*.555*hs,0,1.72*unit),(.105*hs,.13,.17*hs),skin,collection),"head")
+        add(_sphere("Ear inset",(side*.605*hs,-.075,1.72*unit),(.035*hs,.055,.085*hs),hairmat,collection),"head")
         brow=_sphere("Expressive Brow",(x,-.49*hs,1.99*unit+(0.025*unit if side==1 and spec.get("id")=="oxygen_hero" else 0)),(.13*hs,.035,.035*hs),browmat,collection)
         brow.rotation_euler.y=side*(-.22 if spec.get("id")=="oxygen_hero" else -.12); add(brow,"head")
     # Nose and smile are distinct editable objects.
@@ -93,11 +104,13 @@ def build_character(spec, collection=None):
             # Their slight angle variation keeps the hero recognizable while
             # allowing other presets to select the swept variant.
             for i in range(5):
-                x=(i-2)*.19*hs
-                lean=(i-2)*.10 if style=="swept" else (i-2)*.035
-                z=2.25*unit + (0.015 if i%2 else 0.0)*hs
-                spike=_cone("Hair spike",(x,.005,z),.125*hs,.34*hs,hairmat,collection,
-                            rotation=(0,lean,0))
+                x=(i-2)*.18*hs
+                lean=(i-2)*.15 if style=="swept" else (i-2)*.055
+                z=2.24*unit + (0.025 if i%2 else 0.0)*hs
+                radius=(.105 + .018*(i%3))*hs
+                depth=(.30 + .055*((i+1)%3))*hs
+                spike=_cone("Hair spike",(x,.005,z),radius,depth,hairmat,collection,
+                            rotation=(.04*(i-2),lean,0))
                 spike.scale.y=1.15
                 add(spike,"head")
         elif style=="curly":
@@ -127,6 +140,10 @@ def build_character(spec, collection=None):
     # Hoodie hood and sleeves create a readable silhouette.
     if spec.get("outfit","hoodie")=="hoodie":
         add(_sphere("Hood",(0,.22,.98*unit),(.37,.22,.42*unit),cloth,collection),"spine")
+        add(_sphere("Kangaroo pocket",(0,-.315,.67*unit),(.30,.045,.17*unit),cloth,collection),"spine")
+        for side in (-1,1):
+            add(_sphere("Hoodie cuff",(side*.82,-.005,.70*unit),(.15,.17,.075*unit),cloth,collection),
+                "forearm.L" if side==1 else "forearm.R")
     for side in (-1,1):
         sleeve=_sphere("Sleeve",(side*.52*bs,0,1.02*unit),(.19*bs,.2,.48*unit),cloth,collection)
         sleeve.rotation_euler.y=side*-.28; add(sleeve,"upper_arm.L" if side==1 else "upper_arm.R")
