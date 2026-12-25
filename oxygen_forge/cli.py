@@ -3,7 +3,6 @@ from pathlib import Path
 from .core.project import create_project,validate_project
 from .core.doctor import doctor
 from .characters.generator import generate_character
-from .characters.library import CharacterLibrary
 
 def main(argv=None):
  p=argparse.ArgumentParser(prog='oxygen-forge'); s=p.add_subparsers(dest='cmd',required=True)
