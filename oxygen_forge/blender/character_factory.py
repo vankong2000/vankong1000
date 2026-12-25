@@ -149,6 +149,15 @@ def build_character(spec, collection=None):
     elif outfit=="shirt":
         collar=_sphere("Shirt collar",(0,-.315,1.30*unit),(.22,.045,.12),white,collection)
         add(collar,"spine")
+    elif outfit=="coat":
+        coat=_sphere("Long coat",(0,-.02,.78*unit),(.49,.35,.78*unit),cloth,collection)
+        add(coat,"spine")
+        for side in (-1,1):
+            add(_sphere("Coat lapel",(side*.12,-.34,1.25*unit),(.10,.035,.32*unit),white,collection),"spine")
+    elif outfit=="sports_kit":
+        for side in (-1,1):
+            stripe=_sphere("Sports stripe",(side*.40,-.31,.90*unit),(.045,.025,.48*unit),white,collection)
+            add(stripe,"spine")
     if spec.get("id")=="oxygen_hero" or outfit=="hoodie":
         # Small hoodie drawstrings make the dark outfit read clearly on camera.
         for side in (-1,1):
