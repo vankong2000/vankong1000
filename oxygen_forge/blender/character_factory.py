@@ -32,7 +32,9 @@ def _cone(name, loc, radius, depth, mat, collection, rotation=(0,0,0)):
 def build_character(spec, collection=None):
     """Build a stylized 3D character. spec accepts name, colors, hair, outfit, proportions."""
     collection=collection or bpy.data.collections.new(spec.get("name","OXYGEN Character"))
-    if collection.name not in bpy.data.collections: bpy.context.scene.collection.children.link(collection)
+    # A newly created datablock exists in bpy.data but is not yet part of the active scene.
+    if collection.name not in bpy.context.scene.collection.children:
+        bpy.context.scene.collection.children.link(collection)
     colors=spec.get("colors",{})
     def rgb(value, fallback):
         if isinstance(value,str) and value.startswith("#"):
