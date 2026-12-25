@@ -29,10 +29,21 @@ oxygen-forge timeline-validate projects/episode/timeline.json --report projects/
 
 The current exporter builds an FFmpeg filter graph for video/image layers and
 audio/voice-over/music/SFX tracks, targeting 60 fps and Full HD by default.
-Subtitle entries are represented in the EDL schema but are not yet burned into
-the exported video; use a pre-rendered subtitle plate until the subtitle
-compositor is completed. The current FFmpeg plan is returned as an argv list
-inside the report; it is not automatically executed by this command.
+Subtitle entries are burned into the final video with FFmpeg's subtitles filter.
+Their `start` and `duration` fields control when captions appear. Keep the SRT
+path relative to `--base-dir`.
+
+To execute the edit and create a master file:
+
+```bash
+oxygen-forge timeline-render projects/episode/timeline.json \\
+  --base-dir projects/episode --out projects/episode/renders/episode.mp4
+```
+
+The timeline renderer composites lower-numbered video layers first, overlays
+higher-numbered layers, mixes narration/music/SFX with per-clip gain and delay,
+and burns timed SRT tracks above the picture. The FFmpeg executable must include
+the subtitles/libass filter for SRT burn-in.
 
 ## Blender motion library
 
@@ -44,3 +55,13 @@ Motion clips are keyframed at the scene frame rate. Character-specific retargeti
 foot locking, contact solving and animation blending remain separate follow-up
 systems; the current library is a procedural blocking layer, not a replacement
 for hand-authored acting.
+
+
+## Camera blocking
+
+The Blender performance file accepts `camera_move` values: `push_in`,
+`pull_back`, `orbit`, `static`, `reveal`, `crane`, `pan_left`,
+`pan_right`, `closeup`, `wide`, `over_shoulder`, and `dolly_zoom`.
+The camera helper creates focus tracking and depth-of-field settings. These are
+single-camera blocking moves; multi-camera editorial shot cutting and
+character-aware framing are still future work.
