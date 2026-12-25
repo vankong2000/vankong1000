@@ -17,6 +17,7 @@ def main(argv=None):
  v=s.add_parser('validate'); v.add_argument('project',type=Path)
  c=s.add_parser('character'); c.add_argument('--seed',type=int,required=True); c.add_argument('--name',default='Hero'); c.add_argument('--out',type=Path,default=Path('character.json'))
  r=s.add_parser('render'); r.add_argument('project',type=Path); r.add_argument('--blender'); r.add_argument('--ffmpeg')
+ r2=s.add_parser('render-2d',help='Render the original six-scene Canvas 2D engine'); r2.add_argument('scene',choices=['speed','rank','bottle','grip','rain','verdict','all']); r2.add_argument('--out',type=Path,default=Path('renders/2d')); r2.add_argument('--width',type=int,default=1920); r2.add_argument('--version',type=int,choices=[1,2,3],default=3); r2.add_argument('--edit',default='{}'); r2.add_argument('--frames',type=int)
  q=s.add_parser('pipeline'); q.add_argument('project',type=Path)
  a=p.parse_args(argv)
  if a.cmd=='doctor': result=doctor()
