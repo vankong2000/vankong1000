@@ -9,6 +9,8 @@ from character_factory import build_character
 from advanced_rig import build_advanced_rig, animate_face
 from body_performance import animate_body, animate_camera
 from environment_library import setup_environment
+sys.path.insert(0,str(HERE.parent/"audio"))
+from lipsync import import_rhubarb_cues
 
 def build(project_file):
     project_file=Path(project_file).resolve(); data=json.loads(project_file.read_text()); root=project_file.parent
@@ -42,6 +44,10 @@ def build(project_file):
     scene.view_settings.view_transform="AgX"
     animate_body(rig,scene.frame_start,scene.frame_end,perf.get("body_style","explainer"))
     animate_camera(cam,(0,0,1.2),scene.frame_start,scene.frame_end,perf.get("camera_move","push_in"))
+    # Prefer audio-aligned Rhubarb mouth cues when an alignment file exists.
+    rhubarb=root/"audio"/"rhubarb.json"
+    if rhubarb.exists():
+        perf["cues"]=import_rhubarb_cues(rhubarb,scene.render.fps)
     face_cues=animate_face(scene,rig,built["parts"],perf)
     scene["oxygen_environment"]=env_name; scene["oxygen_lighting"]=light_name
     scene["oxygen_face_cues"]=face_cues; scene["oxygen_output_profile"]="1080p_60fps" if (scene.render.resolution_x,scene.render.resolution_y,scene.render.fps)==(1920,1080,60) else "custom"
