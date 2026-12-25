@@ -31,7 +31,6 @@ def build(project_file):
     cam=bpy.context.object; cam.name="OXYGEN Cinematic Camera"; cam.data.lens=50
     cam.rotation_euler=(Vector((0,0,1.2))-cam.location).to_track_quat("-Z","Y").to_euler()
     scene=bpy.context.scene; scene.camera=cam
-    scene.render.engine="BLENDER_EEVEE_NEXT"
     try: scene.render.engine="BLENDER_EEVEE_NEXT"
     except TypeError: scene.render.engine="BLENDER_EEVEE"
     scene.render.resolution_x=int(data.get("resolution",[1920,1080])[0])
