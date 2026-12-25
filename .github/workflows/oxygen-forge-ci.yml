@@ -28,6 +28,9 @@ jobs:
           python -m pip install -e .
       - name: Verify Blender Python runtime
         run: blender --background --factory-startup --python-expr "import bpy; print('OXYGEN_BLENDER_RUNTIME_OK', bpy.app.version_string)"
+      - name: Validate advanced character rig and story environments
+        run: |
+          blender --background --factory-startup --python-expr "import sys,json; sys.path.insert(0,'oxygen_forge'); sys.path.insert(0,'oxygen_forge/blender'); sys.path.insert(0,'oxygen_forge/animation'); from character_factory import build_character; from advanced_rig import build_advanced_rig,animate_face; from body_performance import animate_body; from environment_library import setup_environment; spec=json.load(open('oxygen_forge/assets/characters/library.json'))['characters'][0]; built=build_character(spec); rig=build_advanced_rig(built['rig']); assert rig.data.bones.get('finger1.L') and rig.data.bones.get('thumb.R'); assert any(c.type=='IK' for p in rig.pose.bones for c in p.constraints); assert any(m.type=='ARMATURE' for o in built['parts'] for m in o.modifiers); bpy.context.scene.frame_end=60; animate_body(rig,1,60,'walk'); assert animate_face(bpy.context.scene,rig,built['parts'],{})>=2; setup_environment('classroom','cinematic'); print('OXYGEN_ADVANCED_RIG_AND_ENVIRONMENT_OK')"
       - name: Verify FFmpeg encoders and ffprobe
         run: |
           ffmpeg -hide_banner -encoders | grep -E 'libx264|mpeg4'
@@ -50,7 +53,21 @@ jobs:
           python -m oxygen_forge.cli render /tmp/oxygen-forge-ci/CI-Smoke
           test -s /tmp/oxygen-forge-ci/CI-Smoke/renders/CI-Smoke.mp4
           test -s /tmp/oxygen-forge-ci/CI-Smoke/reports/render_report.json
+            /tmp/oxygen-forge-ci/FullHD-60fps/renders/FullHD-60fps.mp4
+            /tmp/oxygen-forge-ci/FullHD-60fps/renders/frame_0001.png
+            /tmp/oxygen-forge-ci/FullHD-60fps/reports/render_report.json
           cp /tmp/oxygen-forge-ci/CI-Smoke/renders/frame_0001.png /tmp/oxygen-forge-ci/CI-Smoke/renders/hero-preview.png
+          python -m oxygen_forge.cli new-project --name FullHD-60fps --out /tmp/oxygen-forge-ci
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p = Path('/tmp/oxygen-forge-ci/FullHD-60fps/project.json')
+          data = json.loads(p.read_text())
+          data.update({'resolution': [1920, 1080], 'frame_end': 3, 'fps': 60})
+          p.write_text(json.dumps(data, indent=2))
+          PY
+          python -m oxygen_forge.cli render /tmp/oxygen-forge-ci/FullHD-60fps
+          test -s /tmp/oxygen-forge-ci/FullHD-60fps/renders/FullHD-60fps.mp4
       - name: Preserve rendered preview artifacts
         uses: actions/upload-artifact@v4
         with:
