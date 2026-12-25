@@ -37,8 +37,8 @@ def build(project_file):
     perf=json.loads(perf_file.read_text()) if perf_file.exists() else {}
     env_name=perf.get("environment","studio"); light_name=perf.get("lighting","cinematic")
     setup_environment(env_name,light_name)
-    bpy.ops.object.camera_add(location=(2.7,-5.8,2.25))
-    cam=bpy.context.object; cam.name="OXYGEN Cinematic Camera"; cam.data.lens=62
+    bpy.ops.object.camera_add(location=(3.0,-7.0,2.7))
+    cam=bpy.context.object; cam.name="OXYGEN Cinematic Camera"; cam.data.lens=55
     cam.rotation_euler=(Vector((0,0,1.38))-cam.location).to_track_quat("-Z","Y").to_euler()
     scene=bpy.context.scene; scene.camera=cam
     try: scene.render.engine="BLENDER_EEVEE_NEXT"
