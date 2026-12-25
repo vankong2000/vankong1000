@@ -1,0 +1,48 @@
+name: OXYGEN Forge — inspect reference 21
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/oxygen-reference-21.yml'
+      - 'oxygen_forge/docs/REFERENCE_21_AUDIT.md'
+permissions:
+  contents: read
+jobs:
+  inspect-reference-21:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+      - name: Fetch reference 21 from the read-only source repository
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/reference-21
+          curl --fail --location --retry 3 \
+            'https://raw.githubusercontent.com/vankong2000/vankong/main/%D9%81%D9%8A%D8%AF%D9%8A%D9%88%20%D9%85%D8%B1%D8%AC%D8%B9%D9%8A21' \
+            --output /tmp/reference-21/reference-21.gif
+          test -s /tmp/reference-21/reference-21.gif
+          file /tmp/reference-21/reference-21.gif
+          ffprobe -v error -select_streams v:0 \
+            -show_entries stream=codec_name,width,height,r_frame_rate,nb_frames \
+            -show_entries format=duration,size -of json \
+            /tmp/reference-21/reference-21.gif > /tmp/reference-21/metadata.json
+          cat /tmp/reference-21/metadata.json
+      - name: Extract evenly spaced visual samples
+        run: |
+          set -euo pipefail
+          duration=$(ffprobe -v error -show_entries format=duration -of csv=p=0 /tmp/reference-21/reference-21.gif)
+          interval=$(awk -v d="$duration" 'BEGIN { if (d < 1) d=1; printf "%.6f", d/16 }')
+          ffmpeg -hide_banner -loglevel error -y -i /tmp/reference-21/reference-21.gif \
+            -vf "fps=1/$interval,scale=480:-1,tile=4x4" -frames:v 1 \
+            /tmp/reference-21/reference-21-contact.jpg
+          test -s /tmp/reference-21/reference-21-contact.jpg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: oxygen-reference-21-analysis
+          path: /tmp/reference-21/
+          if-no-files-found: error
+          retention-days: 14
