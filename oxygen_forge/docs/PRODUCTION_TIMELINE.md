@@ -90,3 +90,29 @@ Add a `character_overrides` object to `project.json`; supported fields are
 
 The override is copied from the base preset and does not mutate the shared
 70-character library. Explicit proportions and colors override age defaults.
+
+
+## Multi-character cast staging
+
+A Blender `project.json` may include a `cast` array. Each member selects a
+library `character_id`, a local `location`, optional `rotation_z`, a
+`character_overrides`/`overrides` object, and optional per-character
+`performance` settings. Example:
+
+```json
+{
+  "cast": [
+    {"character_id": "oxygen_hero", "location": [-0.85, 0, 0]},
+    {"character_id": "oxygen_milo_02", "location": [0.85, 0, 0],
+     "rotation_z": 0.12,
+     "overrides": {"age_group": "teen", "hair": "curly"},
+     "performance": {"body_style": "talk"}}
+  ]
+}
+```
+
+Each cast member gets its own armature, IK/FK controls, mesh weights, face
+cues and body action. The camera target can be set in `performance.json` using
+`camera_target`. The current scene builder stages a cast in one shared set and
+uses one shared camera; per-character camera cuts and contact-aware blocking
+are not yet automatic.
