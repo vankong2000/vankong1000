@@ -59,7 +59,7 @@ def build_character(spec, collection=None):
         bsdf.inputs["Roughness"].default_value=.62
     hairmat=_mat("OF Hair "+spec.get("id","default"),rgb(colors.get("hair"),(.02,.42,.68)))
     cloth=_mat("OF Outfit "+spec.get("id","default"),rgb(colors.get("clothes"),(.025,.03,.05)))
-    white=_mat("OF Eye White",(.96,.98,1)); black=_mat("OF Pupil",(.012,.018,.025))
+    white=_mat("OF Eye White",(.96,.98,1)); black=_mat("OF Pupil",(.012,.018,.025)); browmat=_mat("OF Brow",(.035,.018,.065))
     prop=spec.get("proportions",{}); hs=float(prop.get("head",1)); bs=float(prop.get("body",1))
     height=float(prop.get("height",1.8)); unit=height/1.8
     made=[]
@@ -71,7 +71,7 @@ def build_character(spec, collection=None):
         x=side*.205*hs
         add(_sphere("Eye", (x,-.477*hs,1.79*unit),(.105*hs,.055,.145*hs),white,collection),"head")
         add(_sphere("Pupil",(x,-.526*hs,1.79*unit),(.047*hs,.026,.082*hs),black,collection),"head")
-        brow=_sphere("Expressive Brow",(x,-.49*hs,1.99*unit+(0.025*unit if side==1 and spec.get("id")=="oxygen_hero" else 0)),(.13*hs,.035,.035*hs),hairmat,collection)
+        brow=_sphere("Expressive Brow",(x,-.49*hs,1.99*unit+(0.025*unit if side==1 and spec.get("id")=="oxygen_hero" else 0)),(.13*hs,.035,.035*hs),browmat,collection)
         brow.rotation_euler.y=side*(-.22 if spec.get("id")=="oxygen_hero" else -.12); add(brow,"head")
     # Nose and smile are distinct editable objects.
     add(_sphere("Nose",(0,-.525*hs,1.68*unit),(.055,.06,.075),skin,collection),"head")
@@ -86,12 +86,15 @@ def build_character(spec, collection=None):
     # Hair silhouettes support deterministic variation from character presets.
     style=spec.get("hair","spiky")
     if style in ("spiky","swept"):
-        for i in range(9):
-            a=2*math.pi*i/9
-            x=.35*hs*math.cos(a); y=.25*hs*math.sin(a)
-            h=.42*hs*(1.0 if i%3 else 1.25)
-            o=_cone("Hair spike",(x,y,2.15*unit+h*.22),.17*hs,h,hairmat,collection,
-                    (math.sin(a)*.42,math.cos(a)*.42,0)); add(o,"head")
+        # A fitted cap plus short upward spikes; keep the forehead and eyes clear.
+        add(_sphere("Hair cap",(0,.015,2.12*unit),(.55*hs,.50*hs,.22*hs),hairmat,collection),"head")
+        for i in range(7):
+            x=(i-3)*.145*hs
+            h=(.30 if i%2 else .36)*hs
+            y=.015 if style=="spiky" else .11
+            lean=(0.0,(i-3)*.045 if style=="swept" else (i-3)*.018,0.0)
+            o=_cone("Hair spike",(x,y,2.27*unit+h*.22),.115*hs,h,hairmat,collection,lean)
+            add(o,"head")
     elif style=="curly":
         for i in range(13):
             a=2*math.pi*i/13
@@ -167,8 +170,7 @@ def build_character(spec, collection=None):
             for point,co in zip(cord.points,[(side*.055,-.326,.99*unit,1),(side*.06,-.335,.83*unit,1),(side*.07,-.33,.78*unit,1)]): point.co=co
             cord_obj=bpy.data.objects.new("Hoodie drawstring",cord_curve); collection.objects.link(cord_obj)
             cord_obj.data.materials.append(white); add(cord_obj,"spine")
-    # Minimal humanoid armature: bones are useful rig anchors; rigid bone parenting
-    # keeps generated parts controllable without claiming skin-weight deformation.
+    # Build a humanoid armature; mesh segments receive vertex groups and armature modifiers.
     arm_data=bpy.data.armatures.new("OF Rig "+spec.get("id","character"))
     arm=bpy.data.objects.new("RIG | "+spec.get("name","Character"),arm_data); collection.objects.link(arm)
     bpy.context.view_layer.objects.active=arm; arm.select_set(True)
@@ -182,7 +184,8 @@ def build_character(spec, collection=None):
     bpy.ops.object.mode_set(mode="OBJECT"); arm.select_set(False)
     for obj,bone in made:
         world=obj.matrix_world.copy()
-        if obj.type=="MESH" and bone:
+        weighted_segment=obj.name.startswith(("Body |","Head |","Sleeve","Forearm","Palm","Finger","Thumb","Thigh","Shin","Foot"))
+        if obj.type=="MESH" and bone and weighted_segment:
             # Weighted vertex groups are evaluated by an Armature modifier. Each
             # generated segment starts with a deterministic rigid weight; adjacent
             # segments remain independently poseable and can later receive blended weights.
