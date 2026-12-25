@@ -65,6 +65,19 @@ def build(project_file):
     scene["oxygen_environment"]=env_name; scene["oxygen_lighting"]=light_name
     scene["oxygen_face_cues"]=face_cues; scene["oxygen_smooth_weighted_meshes"]=smooth_weighted; scene["oxygen_output_profile"]="1080p_60fps" if (scene.render.resolution_x,scene.render.resolution_y,scene.render.fps)==(1920,1080,60) else "custom"
     scene.frame_set(scene.frame_start)
+    # Emit a geometry/material audit into Actions logs. This is intentionally
+    # before rendering so unexpected long, thin primitives can be traced to
+    # their exact source object instead of being guessed from a screenshot.
+    bpy.context.view_layer.update()
+    for obj in sorted(scene.objects, key=lambda item: item.name):
+        if obj.type in {"MESH", "CURVE"}:
+            materials=[m.name for m in obj.data.materials if m]
+            print("OXYGEN_OBJECT_AUDIT", json.dumps({
+                "name": obj.name, "type": obj.type,
+                "dimensions": [round(float(v), 5) for v in obj.dimensions],
+                "location": [round(float(v), 5) for v in obj.matrix_world.translation],
+                "materials": materials,
+            }, sort_keys=True))
     bpy.ops.render.render(animation=True)
 
 if __name__=="__main__":
