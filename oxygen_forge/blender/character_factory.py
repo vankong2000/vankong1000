@@ -88,14 +88,13 @@ def build_character(spec, collection=None):
     if style in ("spiky","swept"):
         # A fitted cap plus short upward spikes; keep the forehead and eyes clear.
         add(_sphere("Hair cap",(0,.015,2.12*unit),(.55*hs,.50*hs,.22*hs),hairmat,collection),"head")
+        # Rounded, compact tufts avoid needle-like spikes and keep the face silhouette clean.
         for i in range(7):
-            if i==3: continue  # keep the centerline clear; avoid a tall spike crossing the face
+            if i==3: continue
             x=(i-3)*.145*hs
-            h=(.19 if i%2 else .23)*hs
-            y=.015 if style=="spiky" else .11
-            lean=(0.0,(i-3)*.045 if style=="swept" else (i-3)*.018,0.0)
-            o=_cone("Hair spike",(x,y,2.27*unit+h*.22),.115*hs,h,hairmat,collection,lean)
-            add(o,"head")
+            z=2.30*unit + (0.015 if i%2 else 0.035)*hs
+            tuft=_sphere("Hair tuft",(x,.005,z),(.105*hs,.13*hs,.13*hs),hairmat,collection)
+            add(tuft,"head")
     elif style=="curly":
         for i in range(13):
             a=2*math.pi*i/13
