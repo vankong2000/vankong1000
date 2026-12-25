@@ -22,6 +22,8 @@ def render_project(project, blender=None, ffmpeg=None):
     if not blender: raise RuntimeError("Blender not found. Install Blender 3.6+ and add it to PATH.")
     if not ffmpeg: raise RuntimeError("FFmpeg not found. Install FFmpeg and add it to PATH.")
     (root/"renders").mkdir(exist_ok=True); (root/"reports").mkdir(exist_ok=True)
+    # Never let stale frames from a previous render contaminate a new episode.
+    for stale in (root/"renders").glob("frame_*.png"): stale.unlink()
     build=Path(__file__).resolve().parents[1]/"blender"/"build_scene.py"
     blender_output=_command([blender,"-b","--python",str(build),"--",str(root/"project.json")])
     rendered_frames=sorted((root/"renders").glob("frame_*.png"))
