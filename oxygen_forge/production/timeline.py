@@ -58,20 +58,27 @@ def build_ffmpeg_plan(data, base_dir="."):
     if not check["ok"]: raise ValueError("; ".join(check["errors"]))
     fps=int(data.get("fps",60)); width,height=map(int,data.get("resolution",[1920,1080]))
     clips=sorted(data["clips"],key=lambda c:(int(c.get("layer",0)),float(c["start"])))
-    inputs=[]; filters=[]; video=[]; audio=[]; subtitles=[]
+    inputs=[]; filters=[]; video=[]; audio=[]; subtitles=[]; input_index=0
     for c in clips:
         if c["kind"] == "subtitle":
             subtitles.append((float(c["start"]),float(c["duration"]),str(Path(base_dir)/c["source"])))
             continue
         src=str(Path(base_dir)/c["source"])
-        inputs.extend(["-i",src]); idx=len(inputs)//2-1
+        if c["kind"] == "image": inputs.extend(["-loop","1","-framerate",str(fps),"-i",src])
+        else: inputs.extend(["-i",src])
+        idx=input_index; input_index+=1
         if c["kind"] in ("video","image"):
             label=f"v{idx}"
             filters.append(f"[{idx}:v]scale={width}:{height}:force_original_aspect_ratio=decrease,pad={width}:{height}:(ow-iw)/2:(oh-ih)/2,fps={fps},trim=duration={float(c['duration']):.3f},setpts=PTS-STARTPTS+{float(c['start']):.3f}/TB[{label}]")
             video.append((float(c["start"]),int(c.get("layer",0)),label))
         elif c["kind"] in ("audio","voiceover","music","sfx"):
             label=f"a{idx}"; gain=float(c.get("gain",1))
-            filters.append(f"[{idx}:a]atrim=duration={float(c['duration']):.3f},asetpts=PTS-STARTPTS,volume={gain},adelay={round(float(c['start'])*1000)}|{round(float(c['start'])*1000)}[{label}]")
+            duration=float(c["duration"]); fade_in=float(c.get("transition_in",0)); fade_out=float(c.get("transition_out",0))
+            audio_filter=f"[{idx}:a]atrim=duration={duration:.3f},asetpts=PTS-STARTPTS,volume={gain}"
+            if fade_in: audio_filter+=f",afade=t=in:st=0:d={fade_in:.3f}"
+            if fade_out: audio_filter+=f",afade=t=out:st={max(0,duration-fade_out):.3f}:d={fade_out:.3f}"
+            audio_filter+=f",adelay={round(float(c['start'])*1000)}|{round(float(c['start'])*1000)}[{label}]"
+            filters.append(audio_filter)
             audio.append(label)
     if not inputs: raise ValueError("timeline contains no media clips")
     if video:
