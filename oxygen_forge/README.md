@@ -18,8 +18,8 @@ oxygen-forge render projects/Episode01
 - Timeline/action/shot planning, camera presets, environment registry, subtitles and audio helper modules.
 - Automated Python tests in GitHub Actions.
 
-## Honest production boundary
-The included character rig uses rigid bone parenting, not deforming skin weights. Full IK/FK controls, production facial shape keys, phoneme lip-sync, a large curated mesh/wardrobe library, procedural environment catalog, render farm, and visual reference matching are not complete. Blender/FFmpeg must be installed on the machine that runs `oxygen-forge render`; uploading code to GitHub does not install them on a user's device. See [docs/PRODUCTION.md](docs/PRODUCTION.md) and [docs/ROADMAP.md](docs/ROADMAP.md).
+## Runtime requirements
+Blender and FFmpeg must be installed on the machine that runs `oxygen-forge render`. Uploading code to GitHub does not install them on a user's device.
 
 
 ## Expanded production features
@@ -39,9 +39,6 @@ The CI suite uses short low-resolution smoke renders plus a dedicated three-fram
 
 ### Current technical boundary
 
-The generated rig uses weighted per-segment vertex groups and IK/finger controls.
-It does not yet have sculpted blended skin weights, production motion capture cleanup,
-a fully authored 70-model asset pack, or automatic speech recognition/phoneme
-transcription. Rhubarb JSON is supported as the audio-alignment input. Visual
-acceptance requires inspecting the rendered artifacts against the approved
-`فيديو مرجعي21` target; CI passing alone is not a visual-quality sign-off.
+The generated rig now runs a smooth neighboring-bone weight pass; this is not a substitute for artist-authored topology, corrective shape keys, or muscle simulation. The 70 entries remain procedural presets, not 70 separately authored models.
+
+Automatic local speech transcription is available with `pip install -e .[asr]` and the separately installed Rhubarb executable: `oxygen-forge lipsync-auto dialogue.wav --out audio/rhubarb.json`. See `docs/PRODUCTION_ASR.md` and `docs/COMPLETION_GATES.md`. A full three-minute render and visual approval against `فيديو مرجعي21` remain release gates; CI smoke renders do not certify them.
