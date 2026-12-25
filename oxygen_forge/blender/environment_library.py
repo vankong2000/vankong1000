@@ -21,7 +21,7 @@ ENVIRONMENTS={
  "event_space":{"floor":(.045,.035,.08),"world":(.025,.02,.07),"strength":.25}
 }
 LIGHT_RIGS={
- "cinematic":[("Key",(-3,-4,6),1500,4,(1,.82,.68)),("Fill",(4,-2,3.5),700,3,(.48,.72,1)),("Rim",(1,3,5),1800,3,(.18,.55,1))],
+ "cinematic":[("Key",(-3,-4,6),950,4,(1,.82,.68)),("Fill",(4,-2,3.5),420,3,(.48,.72,1)),("Rim",(1,3,5),1100,3,(.18,.55,1))],
  "softbox":[("Key",(-3,-4,5),950,5,(1,1,1)),("Fill",(4,-2,3),850,4,(.8,.9,1))],
  "dramatic":[("Key",(-4,-3,5),1900,2,(1,.65,.4)),("Rim",(2,3,4),2200,2,(.1,.35,1))]
 }
@@ -71,7 +71,7 @@ def _dress(name):
   for x in (-4,-2,0,2,4):
    bpy.ops.object.light_add(type="SPOT",location=(x,-1,5))
    lamp=bpy.context.object; lamp.name="Stage spotlight"; lamp.data.energy=900; lamp.data.spot_size=.7
- else:
+ elif name!="studio":
   _cube("Studio backdrop",(0,4,2),(12,.2,4),wall)
 def setup_environment(name="studio",lighting="cinematic"):
  env=ENVIRONMENTS.get(name,ENVIRONMENTS["studio"])
