@@ -7,6 +7,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 import json
+import shutil
+import subprocess
 
 KINDS={"video","image","audio","voiceover","music","sfx","subtitle"}
 @dataclass(frozen=True)
@@ -73,7 +75,7 @@ def build_ffmpeg_plan(data, base_dir="."):
             audio.append(label)
     if not inputs: raise ValueError("timeline contains no media clips")
     if video:
-        video.sort()
+        video.sort(key=lambda item:(item[1],item[0]))
         # A deterministic overlay chain supports layered 2D/3D plates.
         base=video[0][2]
         for n,(_,_,label) in enumerate(video[1:],1):
@@ -107,3 +109,24 @@ def write_timeline_report(data,path):
     if report["ok"]: report["render_plan"]=build_ffmpeg_plan(data)
     Path(path).write_text(json.dumps(report,indent=2))
     return report
+
+
+def render_timeline(data, output="output.mp4", base_dir=".", ffmpeg=None):
+    """Execute the validated FFmpeg edit plan and return output metadata."""
+    plan=build_ffmpeg_plan(data,base_dir=base_dir)
+    executable=ffmpeg or shutil.which("ffmpeg")
+    if not executable:
+        raise RuntimeError("FFmpeg executable was not found")
+    command=list(plan["command"])
+    command[0]=executable
+    destination=Path(output).resolve()
+    destination.parent.mkdir(parents=True,exist_ok=True)
+    command[-1]=str(destination)
+    result=subprocess.run(command,capture_output=True,text=True)
+    if result.returncode:
+        raise RuntimeError((result.stderr or result.stdout or "FFmpeg timeline render failed")[-6000:])
+    if not destination.exists() or destination.stat().st_size==0:
+        raise RuntimeError("FFmpeg returned success but no output video was created")
+    return {"ok":True,"output":str(destination),"bytes":destination.stat().st_size,
+            "duration":plan["duration"],"fps":plan["fps"],"resolution":plan["resolution"],
+            "video_tracks":plan["video_tracks"],"audio_tracks":plan["audio_tracks"]}
