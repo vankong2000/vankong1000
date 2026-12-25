@@ -23,7 +23,10 @@ def render_project(project, blender=None, ffmpeg=None):
     if not ffmpeg: raise RuntimeError("FFmpeg not found. Install FFmpeg and add it to PATH.")
     (root/"renders").mkdir(exist_ok=True); (root/"reports").mkdir(exist_ok=True)
     build=Path(__file__).resolve().parents[1]/"blender"/"build_scene.py"
-    _command([blender,"-b","--python",str(build),"--",str(root/"project.json")])
+    blender_output=_command([blender,"-b","--python",str(build),"--",str(root/"project.json")])
+    rendered_frames=sorted((root/"renders").glob("frame_*.png"))
+    if not rendered_frames:
+        raise RuntimeError("Blender finished without producing frame_*.png files. Blender output:\\n"+blender_output[-5000:])
     frames=root/"renders"/"frame_%04d.png"
     output=root/"renders"/(root.name+".mp4")
     _command([ffmpeg,"-y","-framerate",str(data.get("fps",60)),"-i",str(frames),
