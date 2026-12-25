@@ -5,12 +5,14 @@ from .core.doctor import doctor
 from .characters.generator import generate_character
 from .characters.library import list_characters
 from .audio.lipsync import generate_rhubarb
+from .audio.automatic_lipsync import create_automatic_lipsync
 
 def main(argv=None):
  p=argparse.ArgumentParser(prog='oxygen-forge'); s=p.add_subparsers(dest='cmd',required=True)
  s.add_parser('doctor')
  s.add_parser('characters',help='List the 70 built-in character presets')
  l=s.add_parser('lipsync',help='Generate audio-aligned mouth cues with Rhubarb Lip Sync'); l.add_argument('audio',type=Path); l.add_argument('--out',type=Path,default=Path('audio/rhubarb.json')); l.add_argument('--dialog',type=Path)
+ la=s.add_parser('lipsync-auto',help='Transcribe speech locally and align mouth cues with Rhubarb'); la.add_argument('audio',type=Path); la.add_argument('--out',type=Path,default=Path('audio/rhubarb.json')); la.add_argument('--model',default='small'); la.add_argument('--language'); la.add_argument('--device',default='cpu'); la.add_argument('--compute-type',default='int8')
  n=s.add_parser('new-project'); n.add_argument('--name',required=True); n.add_argument('--out',default='projects')
  v=s.add_parser('validate'); v.add_argument('project',type=Path)
  c=s.add_parser('character'); c.add_argument('--seed',type=int,required=True); c.add_argument('--name',default='Hero'); c.add_argument('--out',type=Path,default=Path('character.json'))
@@ -21,6 +23,8 @@ def main(argv=None):
  elif a.cmd=='characters': result={'characters':list_characters(),'count':len(list_characters())}
  elif a.cmd=='lipsync':
   a.out.parent.mkdir(parents=True,exist_ok=True); result={'created':str(generate_rhubarb(a.audio,a.out,dialog_file=a.dialog))}
+ elif a.cmd=='lipsync-auto':
+  result=create_automatic_lipsync(a.audio,a.out,model_size=a.model,language=a.language,device=a.device,compute_type=a.compute_type)
  elif a.cmd=='new-project': result={'created':str(create_project(a.name,Path(a.out)))}
  elif a.cmd=='validate': result=validate_project(a.project)
  elif a.cmd=='character':
