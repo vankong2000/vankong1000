@@ -5,7 +5,7 @@
  "properties":{
   "body_style":{"enum":["explainer","walk","react","idle"]},
   "camera_move":{"enum":["push_in","orbit","static","reveal"]},
-  "environment":{"enum":["studio","sunset_city","science_lab","desert","forest","space"]},
+  "environment":{"enum":["studio","school","classroom","gym","home","bedroom","supermarket","street","village_square","park","sports_field","cafe","restaurant","public_transport","pharmacy","event_space"]},
   "lighting":{"enum":["cinematic","softbox","dramatic"]},
   "cues":{"type":"array","items":{"type":"object","required":["frame"],"properties":{"frame":{"type":"integer","minimum":1},"expression":{"type":"string"},"viseme":{"type":"string"}}}}
  }
