@@ -26,7 +26,7 @@ def create_automatic_lipsync(audio_path,output_json,transcript_json=None,model_s
     transcript_path.parent.mkdir(parents=True,exist_ok=True)
     transcript_path.write_text(json.dumps(transcript,ensure_ascii=False,indent=2),encoding="utf-8")
     dialog=out.with_name("rhubarb-dialog.txt")
-    dialog.write_text(transcript["text"]+"\\n",encoding="utf-8")
+    dialog.write_text(transcript["text"]+"\n",encoding="utf-8")
     generate_rhubarb(audio,out,executable=rhubarb_executable,dialog_file=dialog)
     return {"transcript":str(transcript_path),"dialog":str(dialog),"cues":str(out),
       "language":transcript["language"],"segments":len(transcript["segments"])}
