@@ -204,7 +204,12 @@ def build_character(spec, collection=None):
             # authored world transform under the armature object instead.
             obj.parent=arm; obj.parent_type="OBJECT"; obj.matrix_world=world
         else:
-            obj.parent=arm; obj.parent_type="BONE"; obj.parent_bone=bone
+            # Non-deforming face details (especially eye whites/pupils/brows),
+            # hair tufts and accessories must be parented to the armature object,
+            # not directly to a bone. Bone parenting applies the bone's local
+            # basis/length to primitive dimensions; the previous approach stretched
+            # one eye into a tall white blade across the hero's face.
+            obj.parent=arm; obj.parent_type="OBJECT"
             obj.matrix_world=world
     arm["character_id"]=spec.get("id","generated")
     arm["rig_profile"]="OXYGEN_HUMANOID_WEIGHTED_SEGMENTS_v2"
