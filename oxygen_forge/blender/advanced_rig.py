@@ -27,6 +27,13 @@ def build_advanced_rig(rig):
     _bone(rig,"thigh.R",(-.22,0,.62),(-.23,0,.32),"root")
     _bone(rig,"shin.R",(-.23,0,.32),(-.23,-.02,.08),"thigh.R")
     _bone(rig,"foot.R",(-.23,-.02,.08),(-.23,-.22,.06),"shin.R")
+    # Finger and thumb controls make hand posing possible rather than mitten-like props.
+    for side in ("L","R"):
+        sign=1 if side=="L" else -1
+        for finger in range(4):
+            x=sign*(.94+finger*.052)
+            _bone(rig,"finger"+str(finger+1)+"."+side,(x,-.055,.82),(x,-.055,.64),"hand."+side)
+        _bone(rig,"thumb."+side,(sign*1.17,-.065,.84),(sign*1.28,-.065,.73),"hand."+side)
     bpy.ops.object.mode_set(mode="OBJECT")
     for side in ("L","R"):
         for limb in ("forearm","shin"):
