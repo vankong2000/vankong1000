@@ -1,0 +1,11 @@
+{
+  "fps": 60,
+  "resolution": [1920, 1080],
+  "clips": [
+    {"id": "opening-3d", "kind": "video", "source": "renders/opening.mp4", "start": 0, "duration": 5, "layer": 0},
+    {"id": "2d-overlay", "kind": "video", "source": "renders/diagram.mp4", "start": 1.2, "duration": 2.5, "layer": 1},
+    {"id": "narration", "kind": "voiceover", "source": "audio/voice.wav", "start": 0, "duration": 5, "gain": 1.0},
+    {"id": "score", "kind": "music", "source": "audio/music.wav", "start": 0, "duration": 5, "gain": 0.16},
+    {"id": "impact", "kind": "sfx", "source": "audio/impact.wav", "start": 2.1, "duration": 0.8, "gain": 0.75}
+  ]
+}
