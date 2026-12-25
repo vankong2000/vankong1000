@@ -1,68 +1,52 @@
-"""Build and render a complete project scene. Invoked by production.runner inside Blender."""
+"""Build an animated OXYGEN scene from project.json and optional performance.json."""
 import bpy,sys,json,math
 from pathlib import Path
 from mathutils import Vector
-# Blender's embedded Python does not always prepend the executing script directory.
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+HERE=Path(__file__).resolve().parent
+sys.path.insert(0,str(HERE))
+sys.path.insert(0,str(HERE.parent/"animation"))
 from character_factory import build_character
-
-def material(name,color,roughness=.75):
-    m=bpy.data.materials.new(name); m.diffuse_color=(*color,1); m.roughness=roughness
-    return m
+from advanced_rig import build_advanced_rig, animate_face
+from body_performance import animate_body, animate_camera
+from environment_library import setup_environment
 
 def build(project_file):
-    project_file=Path(project_file).resolve()
-    data=json.loads(project_file.read_text())
-    root=project_file.parent
+    project_file=Path(project_file).resolve(); data=json.loads(project_file.read_text()); root=project_file.parent
     (root/"renders").mkdir(parents=True,exist_ok=True)
     bpy.ops.object.select_all(action="SELECT"); bpy.ops.object.delete(use_global=False)
     for c in list(bpy.data.collections):
         if c.name!="Collection": bpy.data.collections.remove(c)
-    # Use the project's first character preset, or the established OXYGEN hero defaults.
-    hero_file=root/"assets"/"characters"/"hero.json"
-    if hero_file.exists():
-        spec=json.loads(hero_file.read_text())
-    else:
-        spec={"id":"oxygen_hero","name":"OXYGEN Hero","style":"stylized_3d",
-              "hair":"spiky","outfit":"hoodie","proportions":{"head":1.08,"body":1.0,"height":1.8},
-              "colors":{"skin":"#20B9D8","hair":"#087DAA","clothes":"#17191F"}}
-    build_character(spec)
-    stage_mat=material("Studio floor",(.055,.075,.095))
-    bpy.ops.mesh.primitive_plane_add(size=200,location=(0,0,-.04))
-    floor=bpy.context.object; floor.name="Studio | Ground"; floor.data.materials.append(stage_mat)
-    # Three-point studio lighting with a cool rim light.
-    for name,loc,power,size,color in [
-        ("Key",( -3,-4,6),1250,4,(.78,.9,1)),
-        ("Fill",(4,-2,3.5),750,3,(.55,.82,1)),
-        ("Rim",(1,3,5),1600,3,(.15,.65,1))]:
-        bpy.ops.object.light_add(type="AREA",location=loc)
-        light=bpy.context.object; light.name=name; light.data.energy=power; light.data.shape="DISK"; light.data.size=size
-        light.data.color=color
-        light.rotation_euler=(Vector((0,0,1.25))-light.location).to_track_quat("-Z","Y").to_euler()
-    bpy.ops.object.camera_add(location=(3.4,-7.5,3.1))
-    cam=bpy.context.object; cam.name="Hero Camera"; cam.data.lens=55
-    cam.rotation_euler=(Vector((0,0,1.25))-cam.location).to_track_quat("-Z","Y").to_euler()
+    spec_file=root/"assets"/"characters"/"hero.json"
+    spec=json.loads(spec_file.read_text()) if spec_file.exists() else {
+      "id":"oxygen_hero","name":"OXYGEN Hero","hair":"spiky","outfit":"hoodie",
+      "proportions":{"head":1.08,"body":1.0,"height":1.8},
+      "colors":{"skin":"#20B9D8","hair":"#087DAA","clothes":"#17191F"}}
+    built=build_character(spec); rig=built["rig"]
+    build_advanced_rig(rig)
+    perf_file=root/"performance.json"
+    perf=json.loads(perf_file.read_text()) if perf_file.exists() else {}
+    env_name=perf.get("environment","studio"); light_name=perf.get("lighting","cinematic")
+    setup_environment(env_name,light_name)
+    bpy.ops.object.camera_add(location=(3.3,-8.5,3.0))
+    cam=bpy.context.object; cam.name="OXYGEN Cinematic Camera"; cam.data.lens=50
+    cam.rotation_euler=(Vector((0,0,1.2))-cam.location).to_track_quat("-Z","Y").to_euler()
     scene=bpy.context.scene; scene.camera=cam
-    try:
-        scene.render.engine="BLENDER_EEVEE_NEXT"
-    except TypeError:
-        # Blender 4.0 exposes the engine as BLENDER_EEVEE; newer releases use EEVEE_NEXT.
-        scene.render.engine="BLENDER_EEVEE"
+    scene.render.engine="BLENDER_EEVEE_NEXT"
+    try: scene.render.engine="BLENDER_EEVEE_NEXT"
+    except TypeError: scene.render.engine="BLENDER_EEVEE"
     scene.render.resolution_x=int(data.get("resolution",[1920,1080])[0])
     scene.render.resolution_y=int(data.get("resolution",[1920,1080])[1])
-    scene.render.resolution_percentage=100; scene.render.fps=int(data.get("fps",60))
+    scene.render.resolution_percentage=100; scene.render.fps=int(data.get("fps",60)); scene.render.fps_base=1.0
     scene.frame_start=1; scene.frame_end=int(data.get("frame_end",120))
     scene.render.image_settings.file_format="PNG"; scene.render.image_settings.color_mode="RGBA"
     scene.render.filepath=str(root/"renders"/"frame_")
     scene.view_settings.view_transform="AgX"
-    # Subtle idle motion on the character head bone when available.
-    rigs=[o for o in scene.objects if o.type=="ARMATURE"]
-    if rigs:
-        rig=rigs[0]; head=rig.pose.bones.get("head")
-        if head:
-            for frame,angle in ((1,-.025),(scene.frame_end//2,.025),(scene.frame_end, -.025)):
-                head.rotation_mode="XYZ"; head.rotation_euler[2]=angle; head.keyframe_insert(data_path="rotation_euler",frame=frame)
-    scene.render.image_settings.file_format="PNG"
+    animate_body(rig,scene.frame_start,scene.frame_end,perf.get("body_style","explainer"))
+    animate_camera(cam,(0,0,1.2),scene.frame_start,scene.frame_end,perf.get("camera_move","push_in"))
+    face_cues=animate_face(scene,rig,built["parts"],perf)
+    scene["oxygen_environment"]=env_name; scene["oxygen_lighting"]=light_name
+    scene["oxygen_face_cues"]=face_cues; scene["oxygen_output_profile"]="1080p_60fps" if (scene.render.resolution_x,scene.render.resolution_y,scene.render.fps)==(1920,1080,60) else "custom"
+    scene.frame_set(scene.frame_start)
     bpy.ops.render.render(animation=True)
 
 if __name__=="__main__":
