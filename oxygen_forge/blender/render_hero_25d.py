@@ -117,7 +117,7 @@ for f,a in [(1,0),(90,.04),(180,-.035),(270,.05),(360,0),(480,0)]:
 for f,loc in [(1,(0,2.15,11)),(120,(-.35,2.2,10.2)),(240,(.25,2.25,9.8)),(360,(0,2.2,10.2)),(480,(0,2.15,11))]:
     cam.location=loc; cam.keyframe_insert(data_path="location",frame=f); aim(cam,(0,2,0)); cam.keyframe_insert(data_path="rotation_euler",frame=f)
 scene=bpy.context.scene; scene.frame_start=1; scene.frame_end=480; scene.render.fps=60
-scene.render.engine="BLENDER_EEVEE_NEXT"
+scene.render.engine="BLENDER_EEVEE"
 scene.eevee.taa_render_samples=32
 scene.render.resolution_x=1920; scene.render.resolution_y=1080; scene.render.resolution_percentage=100
 scene.render.image_settings.file_format="FFMPEG"; scene.render.ffmpeg.format="MPEG4"; scene.render.ffmpeg.codec="H264"; scene.render.ffmpeg.constant_rate_factor="MEDIUM"; scene.render.ffmpeg.ffmpeg_preset="GOOD"
