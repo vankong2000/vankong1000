@@ -1,0 +1,44 @@
+name: OXYGEN Hero 2.5D Blender Production Render
+on:
+  push:
+    branches: [feat/oxygen-25d-character-pipeline]
+    paths:
+      - 'oxygen_forge/blender/render_hero_25d.py'
+      - '.github/workflows/oxygen-hero-25d-blender.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: oxygen-hero-25d-blender
+  cancel-in-progress: false
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender and FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender ffmpeg
+      - name: Render actual 2.5D puppet in 3D environment
+        env:
+          OXYGEN_OUT: ${{ github.workspace }}/oxygen-hero-25d.mp4
+        run: |
+          blender --background --factory-startup --python oxygen_forge/blender/render_hero_25d.py
+          test -s oxygen-hero-25d.mp4
+          ffprobe -v error -select_streams v:0 -show_entries stream=width,height,r_frame_rate -show_entries format=duration -of json oxygen-hero-25d.mp4 | tee render-metadata.json
+          ffmpeg -y -i oxygen-hero-25d.mp4 -vf "fps=1,scale=960:-1,tile=4x2" -frames:v 1 contact-sheet.png
+          ffmpeg -v error -i oxygen-hero-25d.mp4 -f null -
+      - name: Upload MP4, editable scene, QC metadata and contact sheet
+        uses: actions/upload-artifact@v4
+        with:
+          name: oxygen-hero-25d-production
+          path: |
+            oxygen-hero-25d.mp4
+            oxygen-hero-25d.blend
+            render-metadata.json
+            contact-sheet.png
+          if-no-files-found: error
+          retention-days: 14
