@@ -1,0 +1,56 @@
+name: OXYGEN Hero 2.5D Visual Preview
+on:
+  push:
+    branches: [feat/oxygen-25d-character-pipeline]
+    paths:
+      - 'oxygen_forge/characters/**'
+      - 'oxygen_forge/tests/test_25d_rig.py'
+      - 'oxygen_forge/tests/test_renderer25d.py'
+      - '.github/workflows/oxygen-hero-25d-preview.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: oxygen-hero-25d-preview-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install test and SVG preview tools
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install pytest
+          sudo apt-get update
+          sudo apt-get install -y librsvg2-bin
+          python -m pip install -e .
+      - name: Test the 2.5D rig and renderer
+        run: python -m pytest oxygen_forge/tests/test_25d_rig.py oxygen_forge/tests/test_renderer25d.py -q
+      - name: Render hero and a palette variant
+        run: |
+          mkdir -p /tmp/oxygen-hero-preview
+          python -m oxygen_forge.cli render-hero-25d --out /tmp/oxygen-hero-preview/oxygen-hero.svg
+          rsvg-convert -w 1200 -h 1200 /tmp/oxygen-hero-preview/oxygen-hero.svg -o /tmp/oxygen-hero-preview/oxygen-hero.png
+          python - <<'PY'
+          from oxygen_forge.characters.rig25d import oxygen_hero_25d_spec, clone_25d_variant
+          from oxygen_forge.characters.renderer25d import render_hero_svg
+          spec = clone_25d_variant(oxygen_hero_25d_spec(), name="OXYGEN Hero — alternate palette",
+                                   palette={"hair":"#E044FF","hair_highlight":"#FFB7FF","accent":"#28D7FF"})
+          render_hero_svg("/tmp/oxygen-hero-preview/oxygen-hero-variant.svg", spec)
+          PY
+          rsvg-convert -w 1200 -h 1200 /tmp/oxygen-hero-preview/oxygen-hero-variant.svg -o /tmp/oxygen-hero-preview/oxygen-hero-variant.png
+          test -s /tmp/oxygen-hero-preview/oxygen-hero.png
+          test -s /tmp/oxygen-hero-preview/oxygen-hero-variant.png
+      - name: Upload editable SVG and PNG previews
+        uses: actions/upload-artifact@v4
+        with:
+          name: oxygen-hero-25d-visual-preview
+          path: /tmp/oxygen-hero-preview/*
+          if-no-files-found: error
+          retention-days: 14
