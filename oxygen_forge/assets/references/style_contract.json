@@ -1,12 +1,12 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "identity": {
     "body_palette": "cyan",
     "keep_oxygen_hair_and_wardrobe_identity": true,
     "do_not_clone_reference_characters": true
   },
   "reference_visual_language": {
-    "construction": "stylized_3d_rounded_forms_with_bold_graphic_contours",
+    "construction": "2.5d_layered_cartoon_puppet_composited_in_true_3d_environments",
     "silhouette": [
       "large_smooth_oval_head",
       "compact_torso",
@@ -48,7 +48,10 @@
       "soft_key_fill_rim",
       "contact_shadows",
       "clear_material_separation",
-      "dark_contour_accents"
+      "dark_contour_accents",
+      "layered_depth_and_subtle_parallax",
+      "camera_aware_character_placement",
+      "environment_matched_contact_shadows"
     ]
   },
   "environment_catalog": [
@@ -70,11 +73,20 @@
     "event_space"
   ],
   "acceptance_gates": {
-    "character_presets": 70,
+    "character_presets": 1,
     "rendered_turnarounds_required": true,
     "hand_closeup_required": true,
     "evaluated_mesh_deformation_required": true,
-    "visual_review_required": true
+    "visual_review_required": true,
+    "first_hero_only": true,
+    "layered_2_5d_rig_required": true,
+    "true_3d_environment_required": true
   },
-  "reference_target": "فيديو مرجعي21 — approved OXYGEN visual target; preserve the cyan project identity and do not clone reference characters."
+  "reference_target": "فيديو مرجعي21 — approved OXYGEN visual target; preserve the cyan project identity and do not clone reference characters.",
+  "pipeline": {
+    "character_renderer": "2.5d_layered_puppet",
+    "environment_renderer": "blender_3d",
+    "first_milestone": "oxygen_hero_only",
+    "expand_character_library_only_after_visual_approval": true
+  }
 }
